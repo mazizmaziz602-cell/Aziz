@@ -110,8 +110,19 @@ $('content').innerHTML='<section class="hero"><div class="eyebrow">'+e(t().works
 $('sort').value=sort;$('sort').onchange=ev=>{sort=ev.target.value;cards()};
 $('search').oninput=ev=>{query=ev.target.value;cards()};pills();cards();
 }
+function offerMonths(o){
+if(!o.validity)return [];
+let [start,end]=o.validity, d=new Date(start.slice(0,7)+'-01T12:00:00Z'), last=end.slice(0,7), result=[];
+while(d.toISOString().slice(0,7)<=last&&result.length<120){result.push(d.toISOString().slice(0,7));d.setUTCMonth(d.getUTCMonth()+1)}
+return result;
+}
+function monthName(m){return new Intl.DateTimeFormat(lang==='ar'?'ar-EG':'en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))}
+function offerMonthLabel(o){let ms=offerMonths(o);return !ms.length?(lang==='ar'?'التواريخ بحاجة للمراجعة':'Dates to verify'):ms.length===1?monthName(ms[0]):monthName(ms[0])+' – '+monthName(ms.at(-1))}
 function pills(){
-$('filters').innerHTML=[['all',t().all],...['library','oct','nov','december'].map(k=>[k,kindName(k)])].map(([k,v])=>'<button class="pill '+(filter===k?'active':'')+'" data-f="'+k+'">'+e(v)+'</button>').join('');
+let months=[...new Set(data.flatMap(offerMonths))].sort().reverse();
+let options=[['all',t().all],...months.map(m=>[m,monthName(m)])];
+if(data.some(o=>!o.validity))options.push(['undated',lang==='ar'?'تواريخ بحاجة للمراجعة':'Dates to verify']);
+$('filters').innerHTML=options.map(([k,v])=>'<button class="pill '+(filter===k?'active':'')+'" data-f="'+k+'">'+e(v)+'</button>').join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;pills();cards()});
 }
 function offerStatus(o){
@@ -123,11 +134,11 @@ return today<range[0]?['Pending','upcoming']:today>range[1]?['Unavailable','ende
 function statusFlag(o){const [label,cls]=offerStatus(o);return '<span class="statusFlag '+cls+'">'+label+'</span>'}
 
 function cards(){
-let q=query.trim().toLocaleLowerCase(),list=data.filter(o=>(filter==='all'||o.kind===filter)&&(!q||JSON.stringify(o).toLocaleLowerCase().includes(q)));
+let q=query.trim().toLocaleLowerCase(),list=data.filter(o=>(filter==='all'||(filter==='undated'?!o.validity:offerMonths(o).includes(filter)))&&(!q||JSON.stringify(o).toLocaleLowerCase().includes(q)));
 if(sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));
 $('cards').innerHTML=list.length?list.map(o=>{
 let p=preview(o);if(p.length>190)p=p.slice(0,187)+'…';
-return '<details class="card offerCard" data-offer="'+e(o.id)+'"><summary><div class="cardTop"><span class="tag">'+e((lang==='ar'?'المصدر · ':'Source · ')+kindName(o.kind))+'</span>'+statusFlag(o)+'</div><h3>'+e(o.name)+'</h3><p>'+e(p)+'</p><div class="cardFoot"><span>'+e(displayPeriod(o))+'</span><span class="expandLabel">'+e(lang==='ar'?'التفاصيل +':'Details +')+'</span></div></summary><div class="inlineBody"></div></details>';
+return '<details class="card offerCard" data-offer="'+e(o.id)+'"><summary><div class="cardTop"><span class="tag">'+e(offerMonthLabel(o))+'</span>'+statusFlag(o)+'</div><h3>'+e(o.name)+'</h3><p>'+e(p)+'</p><div class="cardFoot"><span>'+e(displayPeriod(o))+'</span><span class="expandLabel">'+e(lang==='ar'?'التفاصيل +':'Details +')+'</span></div></summary><div class="inlineBody"></div></details>';
 }).join(''):'<div class="empty">'+e(t().no)+'</div>';
 document.querySelectorAll('.offerCard').forEach(card=>card.addEventListener('toggle',()=>{
 let body=card.querySelector('.inlineBody'),label=card.querySelector('.expandLabel');
@@ -227,7 +238,7 @@ images.map(v=>imageTag(v[1])).join('')+'</article>');
 flush();return html||'<div class="readingNote">'+e(t().offline)+'</div>';
 }
 function inlineContent(o){
-let meta=[[t().period,displayPeriod(o)],[t().cycle,o.cycle],[t().status,offerStatus(o)[0]],[t().target,o.target||o.roles.map(k=>roles[k][lang==='en'?0:1]).join(' · ')]].filter(x=>x[1]);
+let meta=[[lang==='ar'?'المصدر':'Source',kindName(o.kind)],[t().period,displayPeriod(o)],[t().cycle,o.cycle],[t().status,offerStatus(o)[0]],[t().target,o.target||o.roles.map(k=>roles[k][lang==='en'?0:1]).join(' · ')]].filter(x=>x[1]);
 let extra=[['Online',o.online],['Remark',o.remark],['Owner',o.owner],['Introduction',o.intro],['Reward list',o.rewardList],['OA',o.oa],['OA period',o.oaPeriod]].filter(x=>x[1]);
 let related=o.id==='m010'?'d9':o.id==='m011'?'d10':'';
 return (o.dateIssue?'<p class="note">'+e(issueText(o))+'</p>':'')+'<div class="meta">'+meta.map(([k,v])=>'<span class="chip">'+e(k)+' · '+e(v)+'</span>').join('')+'</div>'+
