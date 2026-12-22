@@ -55,6 +55,7 @@ td{unicode-bidi:plaintext}
 @media(max-width:620px){.layout{display:block}aside{height:auto;position:static;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 2px 10px}.label,.sources{display:none}nav{display:flex;gap:5px}nav a{flex:1;justify-content:center;margin:0;padding:8px 4px;font-size:12px;gap:4px}.symbol{width:18px;height:18px}.top{height:47px}.content{padding:13px}.hero{padding:20px 17px;min-height:145px}.hero:after{width:125px;height:125px;right:-35px}.hero p{max-width:85%}.stat{padding:9px}.stat b{font-size:23px}.stat span{font-size:10px}.detail{padding:13px}}
 @media print{aside,.top,.controls,.filters,.back,.toolbar,.lightbox{display:none}.layout{display:block}.content{padding:0}.tableWrap{max-height:none;overflow:visible}th{position:static}}
 .statusFlag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}.statusFlag:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.statusFlag.working{color:#71e5b4;background:#123d33}.statusFlag.ended{color:#ff9aab;background:#442638}.statusFlag.upcoming{color:#eac078;background:#40321e}.statusFlag.unknown{color:#bbc5db;background:#2b3449}
+.statusGroupTitle{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:12px 0 0;font-size:17px;letter-spacing:0}.statusGroupTitle:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}.statusGroupTitle small{font-size:11px;color:var(--muted);font-weight:600}.statusGroupTitle.group0{color:#71e5b4}.statusGroupTitle.group1{color:#eac078}.statusGroupTitle.group2{color:#ff9aab}
 </style>
 </head>
 <body data-role="supporters">
@@ -106,7 +107,7 @@ function catalog(){
 selected='';nav();let roleName=roles[role][lang==='en'?0:1];
 $('content').innerHTML='<section class="hero"><div class="eyebrow">'+e(t().workspace)+'</div><h1>'+e(roleName)+'</h1><p>'+e(t().subtitle)+'</p></section>'+
 '<section class="stats">'+[[t().offers,data.length],[t().shared,data.filter(o=>o.roles.length>1).length],[t().periods,new Set(data.map(o=>o.kind)).size]].map(([k,v])=>'<div class="stat"><span>'+e(k)+'</span><b>'+v+'</b></div>').join('')+'</section>'+
-'<h2>'+e(t().catalog)+'</h2><div class="controls"><input id="search" type="search" placeholder="'+e(t().search)+'" value="'+e(query)+'"><select id="sort" aria-label="Sort"><option value="source">Source order</option><option value="az">A to Z</option></select></div><div class="filters" id="filters"></div><div class="grid" id="cards"></div><div class="note">'+e(t().note)+'</div>';
+'<h2>'+e(t().catalog)+'</h2><div class="controls"><input id="search" type="search" placeholder="'+e(t().search)+'" value="'+e(query)+'"><select id="sort" aria-label="Sort"><option value="source">Source order within status</option><option value="az">A to Z within status</option></select></div><div class="filters" id="filters"></div><div class="grid" id="cards"></div><div class="note">'+e(t().note)+'</div>';
 $('sort').value=sort;$('sort').onchange=ev=>{sort=ev.target.value;cards()};
 $('search').oninput=ev=>{query=ev.target.value;cards()};pills();cards();
 }
@@ -133,12 +134,15 @@ return today<range[0]?['Pending','upcoming']:today>range[1]?['Unavailable','ende
 }
 function statusFlag(o){const [label,cls]=offerStatus(o);return '<span class="statusFlag '+cls+'">'+label+'</span>'}
 
+function statusBucket(o){let cls=offerStatus(o)[1];return cls==='working'?0:cls==='ended'?2:1}
+function statusHeading(bucket){return ['Working','Pending','Unavailable'][bucket]}
 function cards(){
 let q=query.trim().toLocaleLowerCase(),list=data.filter(o=>(filter==='all'||(filter==='undated'?!o.validity:offerMonths(o).includes(filter)))&&(!q||JSON.stringify(o).toLocaleLowerCase().includes(q)));
-if(sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));
-$('cards').innerHTML=list.length?list.map(o=>{
+list.sort((a,b)=>statusBucket(a)-statusBucket(b)||(sort==='az'?a.name.localeCompare(b.name):0));
+$('cards').innerHTML=list.length?list.map((o,i)=>{
 let p=preview(o);if(p.length>190)p=p.slice(0,187)+'…';
-return '<details class="card offerCard" data-offer="'+e(o.id)+'"><summary><div class="cardTop"><span class="tag">'+e(offerMonthLabel(o))+'</span>'+statusFlag(o)+'</div><h3>'+e(o.name)+'</h3><p>'+e(p)+'</p><div class="cardFoot"><span>'+e(displayPeriod(o))+'</span><span class="expandLabel">'+e(lang==='ar'?'التفاصيل +':'Details +')+'</span></div></summary><div class="inlineBody"></div></details>';
+let bucket=statusBucket(o),heading=(i===0||statusBucket(list[i-1])!==bucket)?'<h3 class="statusGroupTitle group'+bucket+'">'+statusHeading(bucket)+' <small>'+list.filter(x=>statusBucket(x)===bucket).length+'</small></h3>':'';
+return heading+'<details class="card offerCard" data-offer="'+e(o.id)+'"><summary><div class="cardTop"><span class="tag">'+e(offerMonthLabel(o))+'</span>'+statusFlag(o)+'</div><h3>'+e(o.name)+'</h3><p>'+e(p)+'</p><div class="cardFoot"><span>'+e(displayPeriod(o))+'</span><span class="expandLabel">'+e(lang==='ar'?'التفاصيل +':'Details +')+'</span></div></summary><div class="inlineBody"></div></details>';
 }).join(''):'<div class="empty">'+e(t().no)+'</div>';
 document.querySelectorAll('.offerCard').forEach(card=>card.addEventListener('toggle',()=>{
 let body=card.querySelector('.inlineBody'),label=card.querySelector('.expandLabel');
