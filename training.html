@@ -50,6 +50,10 @@ function tr(text){
 }
 const originals=new WeakMap();
 function translatePage(lang){
+ if(currentLanguage!==lang){
+  document.querySelectorAll('#quiz .result,#score,#result').forEach(e=>e.textContent='');
+  document.querySelectorAll('#quiz .panel').forEach(e=>delete e.dataset.correct);
+ }
  currentLanguage=lang;
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -64,7 +68,7 @@ function translatePage(lang){
  document.querySelectorAll('[placeholder],[aria-label]').forEach(el=>{
   for(const attr of ['placeholder','aria-label']){
    if(!el.hasAttribute(attr)||el.closest('.language'))continue;
-   const k='original'+attr;
+   const k=attr==='placeholder'?'originalPlaceholder':'originalAriaLabel';
    if(!el.dataset[k])el.dataset[k]=el.getAttribute(attr);
    el.setAttribute(attr,tr(el.dataset[k]));
   }
