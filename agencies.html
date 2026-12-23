@@ -56,6 +56,16 @@ td{unicode-bidi:plaintext}
 @media print{aside,.top,.controls,.filters,.back,.toolbar,.lightbox{display:none}.layout{display:block}.content{padding:0}.tableWrap{max-height:none;overflow:visible}th{position:static}}
 .statusFlag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}.statusFlag:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.statusFlag.working{color:#71e5b4;background:#123d33}.statusFlag.ended{color:#ff9aab;background:#442638}.statusFlag.upcoming{color:#eac078;background:#40321e}.statusFlag.unknown{color:#bbc5db;background:#2b3449}
 .statusGroupTitle{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:12px 0 0;font-size:17px;letter-spacing:0}.statusGroupTitle:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}.statusGroupTitle small{font-size:11px;color:var(--muted);font-weight:600}.statusGroupTitle.group0{color:#71e5b4}.statusGroupTitle.group1{color:#eac078}.statusGroupTitle.group2{color:#ff9aab}
+
+.pendingToggle{white-space:nowrap}
+.offerThumbs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 2px}
+.offerThumbs img,.offerGallery img{object-fit:contain;cursor:zoom-in;background:#101529;border:1px solid var(--line);border-radius:10px}
+.offerThumbs img{width:62px;height:62px;padding:3px}
+.offerGallery{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 18px}
+.offerGallery figure{margin:0;max-width:160px}
+.offerGallery img{width:140px;height:140px;padding:5px}
+.offerGallery figcaption{color:var(--muted);font-size:11px;text-align:center}
+
 </style>
 </head>
 <body data-role="agencies">
@@ -77,7 +87,7 @@ const role=document.body.dataset.role;
 const roles={supporters:['Supporters','الداعمون','S'],anchors:['Anchors','Anchors','A'],agencies:['Agencies','الوكالات','G']};
 const base='';
 const $=id=>document.getElementById(id);
-let lang=(()=>{try{return localStorage.getItem('partyOfferLanguage')==='en'?'en':'ar'}catch(e){return 'ar'}})(),filter='all',query='',sort='source',selected='',allCols=false;
+let lang=(()=>{try{return localStorage.getItem('partyOfferLanguage')==='en'?'en':'ar'}catch(e){return 'ar'}})(),filter='all',query='',sort='source',selected='',allCols=false,showPending=false;
 const words={
 en:{roles:'Role dashboards',library:'Source library',management:'Management',workspace:'Management workspace',catalog:'Offer catalog',search:'Search offers, targets or rewards',all:'All offers',monthly:'Monthly library',dec:'December 2026',offers:'Offers',shared:'Shared offers',periods:'Source periods',open:'Open offer →',back:'← Offer catalog',details:'Original offer data',cols:'Show all columns',compact:'Reading view',source:'Open Lark source ↗',index:'Index information',art:'Source artwork',no:'No matching offers.',note:'Status is calculated from offer dates in UTC+3. Working means active, Unavailable means expired, and Pending means upcoming or dates unavailable. Open an offer to review its details.',status:'Status',period:'Period',cycle:'Cycle',target:'Target group',sheet:'Source sheet',lang:'العربية',subtitle:'Review the offer data and reward artwork for this role.',offline:'No cell data in this export. The source index may point to a monthly offer.',related:'Related December offer',image:'Source image',column:'Column'},
 ar:{roles:'لوحات الفئات',library:'مكتبة المصادر',management:'الإدارة',workspace:'مساحة الإدارة',catalog:'كتالوج العروض',search:'ابحث في العروض والشروط والمكافآت',all:'كل العروض',monthly:'المكتبة الشهرية',dec:'ديسمبر 2026',offers:'العروض',shared:'عروض مشتركة',periods:'مصادر البيانات',open:'افتح العرض ←',back:'→ كتالوج العروض',details:'بيانات العرض الأصلية',cols:'كل الأعمدة',compact:'عرض القراءة',source:'افتح مصدر Lark ↗',index:'بيانات الفهرس',art:'الصور الأصلية',no:'لا توجد عروض مطابقة.',note:'تُحسب الحالة حسب تاريخ العرض بتوقيت UTC+3. Working للعروض السارية، وUnavailable للمنتهية، وPending للعروض القادمة أو التي لا يتوفر لها تاريخ واضح. افتح العرض لمراجعة التفاصيل.',status:'الحالة',period:'الفترة',cycle:'الدورة',target:'الفئات',sheet:'الورقة الأصلية',lang:'English',subtitle:'راجع بيانات العروض وصور المكافآت الخاصة بهذه الفئة.',offline:'لا توجد خلايا في هذه الورقة المصدرة. قد يشير الفهرس إلى عروض الشهر.',related:'عرض ديسمبر المرتبط',image:'صورة من المصدر',column:'عمود'}};
@@ -109,11 +119,28 @@ if(o.desc)return o.desc;
 for(const [r,cells] of o.rows)for(const [c,v] of cells)if(v.length>80&&!v.startsWith('='))return v;
 return o.sheet;
 }
+
+function visibleOffers(){return data.filter(o=>showPending||offerStatus(o)[0]!=='Pending')}
+function uniquePictures(o){return [...new Map((o.images||[]).map(v=>[v[2],v])).values()]}
+function offerThumbs(o){
+  let pics=uniquePictures(o);if(!pics.length)return '';
+  return '<div class="offerThumbs">'+pics.slice(0,4).map(v=>imageTag(v[2])).join('')+(pics.length>4?'<span class="muted">+'+(pics.length-4)+'</span>':'')+'</div>';
+}
+function offerGallery(o){
+  let pics=uniquePictures(o);if(!pics.length)return '';
+  return '<h4>'+e(lang==='ar'?'صور العرض':'Offer images')+'</h4><div class="offerGallery">'+pics.map(([r,c,p])=>'<figure>'+imageTag(p)+'<figcaption>'+e(colName(c)+r)+'</figcaption></figure>').join('')+'</div>';
+}
 function catalog(){
 selected='';nav();let roleName=roles[role][lang==='en'?0:1];
 $('content').innerHTML='<section class="hero"><div class="eyebrow">'+e(t().workspace)+'</div><h1>'+e(roleName)+'</h1><p>'+e(t().subtitle)+'</p></section>'+
-'<section class="stats">'+[[t().offers,data.length],[t().shared,data.filter(o=>o.roles.length>1).length],[t().periods,new Set(data.map(o=>o.kind)).size]].map(([k,v])=>'<div class="stat"><span>'+e(k)+'</span><b>'+v+'</b></div>').join('')+'</section>'+
+'<section class="stats">'+[[t().offers,visibleOffers().length],[t().shared,visibleOffers().filter(o=>o.roles.length>1).length],[t().periods,new Set(visibleOffers().map(o=>o.kind)).size]].map(([k,v])=>'<div class="stat"><span>'+e(k)+'</span><b>'+v+'</b></div>').join('')+'</section>'+
 '<h2>'+e(t().catalog)+'</h2><div class="controls"><input id="search" type="search" placeholder="'+e(t().search)+'" value="'+e(query)+'"><select id="sort" aria-label="'+(lang==='ar'?'ترتيب':'Sort')+'"><option value="source">'+(lang==='ar'?'ترتيب المصدر داخل الحالة':'Source order within status')+'</option><option value="az">'+(lang==='ar'?'أبجديًا داخل الحالة':'A to Z within status')+'</option></select></div><div class="filters" id="filters"></div><div class="grid" id="cards"></div><div class="note">'+e(t().note)+'</div>';
+
+let toggle=document.createElement('button');toggle.type='button';toggle.className='button pendingToggle';
+toggle.textContent=lang==='ar'?(showPending?'إخفاء المعلّقة':'إظهار المعلّقة'):(showPending?'Hide pending':'Show pending');
+toggle.setAttribute('aria-pressed',String(showPending));
+toggle.onclick=()=>{showPending=!showPending;filter='all';catalog()};
+$('sort').after(toggle);
 $('sort').value=sort;$('sort').onchange=ev=>{sort=ev.target.value;cards()};
 $('search').oninput=ev=>{query=ev.target.value;cards()};pills();cards();
 }
@@ -126,9 +153,9 @@ return result;
 function monthName(m){return new Intl.DateTimeFormat(lang==='ar'?'ar-EG':'en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))}
 function offerMonthLabel(o){let ms=offerMonths(o);return !ms.length?(lang==='ar'?'التواريخ بحاجة للمراجعة':'Dates to verify'):ms.length===1?monthName(ms[0]):monthName(ms[0])+' – '+monthName(ms.at(-1))}
 function pills(){
-let months=[...new Set(data.flatMap(offerMonths))].sort().reverse();
+let months=[...new Set(visibleOffers().flatMap(offerMonths))].sort().reverse();
 let options=[['all',t().all],...months.map(m=>[m,monthName(m)])];
-if(data.some(o=>!o.validity))options.push(['undated',lang==='ar'?'تواريخ بحاجة للمراجعة':'Dates to verify']);
+if(visibleOffers().some(o=>!o.validity))options.push(['undated',lang==='ar'?'تواريخ بحاجة للمراجعة':'Dates to verify']);
 $('filters').innerHTML=options.map(([k,v])=>'<button class="pill '+(filter===k?'active':'')+'" data-f="'+k+'">'+e(v)+'</button>').join('');
 $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;pills();cards()});
 }
@@ -143,12 +170,12 @@ function statusFlag(o){const [label,cls]=offerStatus(o);return '<span class="sta
 function statusBucket(o){let cls=offerStatus(o)[1];return cls==='working'?0:cls==='ended'?2:1}
 function statusHeading(bucket){return statusLabel(['Working','Pending','Unavailable'][bucket])}
 function cards(){
-let q=query.trim().toLocaleLowerCase(),list=data.filter(o=>(filter==='all'||(filter==='undated'?!o.validity:offerMonths(o).includes(filter)))&&(!q||JSON.stringify(o).toLocaleLowerCase().includes(q)));
+let q=query.trim().toLocaleLowerCase(),list=visibleOffers().filter(o=>(filter==='all'||(filter==='undated'?!o.validity:offerMonths(o).includes(filter)))&&(!q||JSON.stringify(o).toLocaleLowerCase().includes(q)));
 list.sort((a,b)=>statusBucket(a)-statusBucket(b)||(sort==='az'?a.name.localeCompare(b.name):0));
 $('cards').innerHTML=list.length?list.map((o,i)=>{
 let p=preview(o);if(p.length>190)p=p.slice(0,187)+'…';
 let bucket=statusBucket(o),heading=(i===0||statusBucket(list[i-1])!==bucket)?'<h3 class="statusGroupTitle group'+bucket+'">'+statusHeading(bucket)+' <small>'+list.filter(x=>statusBucket(x)===bucket).length+'</small></h3>':'';
-return heading+'<details class="card offerCard" data-offer="'+e(o.id)+'"><summary><div class="cardTop"><span class="tag">'+e(offerMonthLabel(o))+'</span>'+statusFlag(o)+'</div><h3>'+e(o.name)+'</h3><p>'+e(p)+'</p><div class="cardFoot"><span>'+e(displayPeriod(o))+'</span><span class="expandLabel">'+e(lang==='ar'?'التفاصيل +':'Details +')+'</span></div></summary><div class="inlineBody"></div></details>';
+return heading+'<details class="card offerCard" data-offer="'+e(o.id)+'"><summary><div class="cardTop"><span class="tag">'+e(offerMonthLabel(o))+'</span>'+statusFlag(o)+'</div><h3>'+e(o.name)+'</h3><p>'+e(p)+'</p>'+offerThumbs(o)+'<div class="cardFoot"><span>'+e(displayPeriod(o))+'</span><span class="expandLabel">'+e(lang==='ar'?'التفاصيل +':'Details +')+'</span></div></summary><div class="inlineBody"></div></details>';
 }).join(''):'<div class="empty">'+e(t().no)+'</div>';
 document.querySelectorAll('.offerCard').forEach(card=>card.addEventListener('toggle',()=>{
 let body=card.querySelector('.inlineBody'),label=card.querySelector('.expandLabel');
@@ -170,6 +197,7 @@ selected=card.dataset.offer;
 }));
 }
 function openOffer(id){
+if(!showPending&&data.some(o=>o.id===id&&offerStatus(o)[0]==='Pending'))return;
 let card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id);
 if(!card){filter='all';query='';catalog();card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id)}
 if(card){card.open=true;card.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -255,14 +283,14 @@ return (o.dateIssue?'<p class="note">'+e(issueText(o))+'</p>':'')+'<div class="m
 (o.desc?'<p class="muted">'+e(o.desc)+'</p>':'')+
 (extra.length?'<details class="sourceInfo"><summary>'+e(t().index)+'</summary>'+extra.map(([k,v])=>'<p><b>'+e(localLabel(k))+'</b><br>'+e(v)+'</p>').join('')+'</details>':'')+
 '<div class="inlineTools"><h4>'+e(lang==='ar'?'الشروط والمكافآت':'Conditions and rewards')+'</h4><button class="button viewSwitch">'+e(lang==='ar'?'المصدر بالكامل':'Full source view')+'</button></div>'+
-'<div class="readingContent">'+reading(o)+'</div>'+
+offerGallery(o)+'<div class="readingContent">'+reading(o)+'</div>'+
 (o.images.length?'<details class="sourceInfo"><summary>'+e(t().art)+' ('+o.images.length+')</summary><div class="gallery">'+[...new Set(o.images.map(v=>v[2]))].map(imageTag).join('')+'</div></details>':'')+
 (related&&data.some(x=>x.id===related)?'<p><button class="button" data-related="'+related+'">'+e(t().related)+'</button></p>':'')+
 '<p class="note">'+e(t().sheet)+' · '+e(o.sheet)+'</p>';
 }
 function route(){let id=location.hash.slice(1);catalog();if(id&&data.some(o=>o.id===id))openOffer(id)}
 $('language').onclick=()=>{let id=selected;lang=lang==='en'?'ar':'en';saveOfferLanguage();catalog();if(id)openOffer(id)};
-document.addEventListener('click',ev=>{let p=ev.target.dataset.image;if(p){$('largeImage').src=embedded[p]||p;$('lightbox').hidden=false}});
+document.addEventListener('click',ev=>{let p=ev.target.dataset.image;if(p){ev.preventDefault();ev.stopPropagation();$('largeImage').src=embedded[p]||p;$('lightbox').hidden=false}});
 function closeImage(){$('lightbox').hidden=true;$('largeImage').removeAttribute('src')}
 $('closeImage').onclick=closeImage;$('lightbox').onclick=ev=>{if(ev.target===$('lightbox'))closeImage()};
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeImage()});
