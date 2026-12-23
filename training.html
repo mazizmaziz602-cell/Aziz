@@ -32,7 +32,104 @@ html[dir=ltr] nav button,html[dir=ltr] th,html[dir=ltr] td{text-align:left}html[
 <div class="panel"><h2>المخالفات والإغلاق</h2><p>تجاوز أسعار البيع أو الشراء، شراء الرواتب بأقل من 95% من سعر السوق، تأخير تسليم الرواتب أكثر من 48 ساعة، أو مخالفة اللوائح.</p><ol><li>المخالفة الأولى: تحذير رسمي.</li><li>الثانية: تجميد الحساب 3 أيام.</li><li>الثالثة: إغلاق نهائي.</li></ol><p class="note">الإغلاق النهائي عند حظر الحساب المرتبط بالمنصة، أو تحقيق هدف شهري أقل من 10M ألماسة، أو انتهاك القواعد والإضرار بمصالح المنصة.</p><div class="source">المصدر: سياسة RA Systems، ص 1–3.</div></div></section>
 <section class="section" id="practice" hidden><div class="panel"><h2>تدريب عملي</h2><h3>حاسبة نقاط الجاذبية</h3><div class="controls"><input id="points" type="number" min="0" placeholder="نقاط الجاذبية"><button class="pill" id="calc">احسب بالدولار</button></div><p class="result" id="result"></p><p class="muted">مثال 5,300 نقطة ÷ 2,650 = $2 قبل أي شروط إضافية.</p></div>
 <div class="panel"><h2>اختبر فهمك</h2><div id="quiz"></div><p id="score" class="result"></p></div>
-<div class="panel"><h2>سيناريوهات للمُدرّب</h2><details><summary>مضيف بث ساعتين اليوم، هل يكفي للإضافي؟</summary><p>يُحسب يوم صالح واحد. يلزم استكمال عدد الأيام المطلوب حسب مستوى النقاط.</p></details><details><summary>وكالة RA Systems أخرت الراتب 50 ساعة</summary><p>تجاوزت حد 48 ساعة، وتطبق آلية العقوبات حسب تكرار المخالفة.</p></details><details><summary>هل يمكن دمج وكالة فُعّلت منذ شهر؟</summary><p>لا يُسمح للوكالات المنشأة حديثاً بالدمج خلال أول 3 أشهر من التفعيل.</p></details></div></section>
+<div class="panel"><h2>سيناريوهات للمُدرّب</h2><details><summary>مضيف بث ساعتين اليوم، هل يكفي للإضافي؟</summary><p>يُحسب يوم صالح واحد. يلزم استكمال عدد الأيام المطلوب حسب مستوى النقاط.</p></details><details><summary>وكالة RA Systems أخرت الراتب 50 ساعة</summary><p>تجاوزت حد 48 ساعة، وتطبق آلية العقوبات حسب تكرار المخالفة.</p></details><details><summary>هل يمكن دمج وكالة فُعّلت منذ شهر؟</summary><p>لا يُسمح للوكالات المنشأة حديثاً بالدمج خلال أول 3 أشهر من التفعيل.</p></details></div><!-- supplemental-assessment -->
+<div class="panel assessment" id="assessment">
+  <h2 id="assessmentTitle"></h2>
+  <p class="muted" id="assessmentIntro"></p>
+  <div class="controls"><label for="assessmentGroup" id="assessmentLabel"></label><select id="assessmentGroup"></select><button type="button" class="pill" id="assessmentReset"></button></div>
+  <p class="result" id="assessmentScore" aria-live="polite"></p>
+  <div id="assessmentQuestions"></div>
+</div>
+<style>
+.assessment .exam-item{padding:16px 0;border-top:1px solid #39415b}
+.assessment .exam-options{display:flex;gap:8px;flex-wrap:wrap}
+.assessment .exam-options button{white-space:normal;text-align:start}
+.assessment .exam-options .correct{background:#17483f;border-color:#58d7b7}
+.assessment .exam-options .incorrect{background:#532b3a;border-color:#ff91a8}
+.assessment .exam-explanation{margin-top:10px;color:#c9d3e8}
+</style>
+<script>
+(() => {
+// Each row contains the question, three choices and explanation in both languages.
+// The first choice is correct. Choices are rotated when displayed.
+const groups = {
+ hosts: ['المضيفون','Anchors'],
+ agency: ['وكالات PartyChill','PartyChill agencies'],
+ ra: ['أنظمة الشحن','RA Systems'],
+ shared: ['قواعد مشتركة','Shared rules']
+};
+const bank = [
+ ['hosts','إذا جمع المضيف 5,300 نقطة جاذبية، كم تساوي بالدولار قبل الشروط الإضافية؟','An anchor receives 5,300 charm points. What is the USD equivalent before additional conditions?','$2','$2','$1','$1','$5','$5','5,300 ÷ 2,650 = 2.','5,300 ÷ 2,650 = 2.'],
+ ['hosts','كم ساعة بث تكوّن يومًا صالحًا؟','How many broadcast hours make one valid day?','ساعتان','2 hours','ساعة','1 hour','4 ساعات','4 hours','ساعتان في أي غرفة تُحسبان يومًا صالحًا واحدًا.','Two hours in any room count as one valid day.'],
+ ['hosts','مضيف أقل من 30 مليون نقطة أكمل 8 أيام صالحة. هل استوفى شرط أيام الإضافي؟','An anchor below 30M points completed 8 valid days. Is the additional-pay day requirement met?','لا، يحتاج 10 أيام','No, 10 days are required','نعم','Yes','يحتاج 5 أيام','Only 5 days are required','الأقل من 30 مليون يحتاج 10 أيام صالحة.','Below 30M requires 10 valid days.'],
+ ['hosts','مضيف أعلى من 30 مليون نقطة أكمل 5 أيام صالحة. ماذا تحقق؟','An anchor above 30M points completed 5 valid days. What has been met?','شرط عدد الأيام','The valid-day requirement','كل شروط الصرف تلقائيًا','All payout conditions automatically','لم يحقق شرط الأيام','The day requirement is unmet','خمسة أيام تحقق شرط الأيام لهذه الفئة، وتظل بقية الشروط مطلوبة.','Five days meet this tier’s day requirement. Other conditions still apply.'],
+ ['hosts','في مثال تدريبي، الأساسي $22 والإضافي $2 والمضيف مستحق للإضافي. ما الإجمالي؟','In a training example, base is $22 and additional pay is $2. If eligible, what is the total?','$24','$24','$20','$20','$22','$22','الإجمالي 22 + 2 = 24 دولارًا.','Total is 22 + 2 = $24.'],
+ ['hosts','مضيف شارك جهازًا مع مضيف حالي. هل يُحسب مضيفًا جديدًا فعالًا؟','A new anchor shares a device with an existing anchor. Does the new account count as active?','لا وفق قاعدة الحسابات المرتبطة','No, under the linked-account rule','نعم دائمًا','Always','نعم إذا بث ساعة','Yes, after one hour','تمنع السياسة احتسابه فعالًا عند تطابق الجهاز أو معرّفات الربط المذكورة.','The policy excludes new anchors with matching device or other specified identifiers.'],
+ ['hosts','عند 30 مليون نقطة بالضبط، ما الإجراء؟','At exactly 30M points, what should you do?','راجع الإدارة لتحديد شرط الأيام','Confirm the day requirement with management','افترض 5 أيام','Assume 5 days','افترض 10 أيام','Assume 10 days','النص يميز أقل وأعلى من 30 مليون ولا يحسم الحد نفسه.','The text specifies below and above 30M without resolving the exact boundary.'],
+ ['hosts','ما الحد الأدنى للسحب وفق السياسة؟','What is the minimum withdrawal?','$1','$1','$10','$10','$100','$100','الحد الأدنى دولار واحد.','The minimum is one US dollar.'],
+ ['agency','وكالة قائمة حققت 8M ألماسة. ما العمولة الأساسية للفئة العامة؟','An established agency achieves 8M diamonds. What is the standard base commission rate?','22%','22%','25%','25%','28%','28%','الفئة العامة من صفر إلى أقل من 10M عمولتها 22%.','The standard tier below 10M is 22%.'],
+ ['agency','وكالة قائمة حققت 20M ألماسة. ما النسبة الأساسية العامة؟','An established agency achieves 20M diamonds. What is the standard base rate?','25%','25%','22%','22%','28%','28%','من 10M إلى أقل من 40M النسبة 25%.','From 10M to below 40M the rate is 25%.'],
+ ['agency','وكالة قائمة حققت 45M ألماسة. ما النسبة الأساسية العامة؟','An established agency achieves 45M diamonds. What is the standard base rate?','28%','28%','25%','25%','22%','22%','تبدأ فئة 28% عند 40M.','The 28% tier begins at 40M.'],
+ ['agency','في مثال حسابي، قيمة العمولة قبل الإضافي $100 والنسبة 25%. ما قيمة 25% من $100؟','For arithmetic practice, what is 25% of a $100 calculation base?','$25','$25','$75','$75','$125','$125','100 × 0.25 = 25. حدّد أساس الحساب الصحيح من السياسة قبل الصرف.','100 × 0.25 = 25. Confirm the applicable calculation base before payout.'],
+ ['agency','كم مضيفًا جديدًا فعالًا يلزم لتطبيق شرط العمولة الإضافية المذكور؟','How many new active anchors are required by the stated additional-commission condition?','10','10','5','5','20','20','يشترط تسجيل 10 مضيفين جدد فعالين خلال الشهر.','The condition requires 10 new active anchors during the month.'],
+ ['agency','سجّلت الوكالة 9 مضيفين جدد فعالين فقط. هل حققت شرط العشرة؟','An agency registered only 9 new active anchors. Has it met the ten-anchor condition?','لا','No','نعم','Yes','نعم إذا كان لديها 100 مضيف قديم','Yes if it has 100 existing anchors','تسعة أقل من عشرة، ولا يحل المضيفون الحاليون محل الجدد.','Nine is below ten. Existing anchors do not count as new.'],
+ ['agency','في جدول المستوى 3، الأساسي $6 والإضافي $1. ما الإجمالي عند استحقاق الإضافي؟','At level 3 the table lists $6 base and $1 additional. What is the eligible total?','$7','$7','$5','$5','$6','$6','6 + 1 = 7 دولار وفق صف الجدول.','6 + 1 = $7 in the table.'],
+ ['agency','متى تُرسل العمولة الإضافية للوكالة؟','When is the agency’s additional commission sent?','بداية الشهر التالي','Beginning of the next month','كل ساعة','Every hour','بعد 3 أشهر دائمًا','Always after 3 months','تُرسل في بداية الشهر التالي عند استيفاء الشروط.','It is sent at the start of the following month when conditions are met.'],
+ ['agency','هل يمكن دمج وكالة بعد شهر من تفعيلها؟','Can an agency merge one month after activation?','لا','No','نعم','Yes','نعم دون موافقة','Yes without approval','لا يُسمح بالدمج خلال أول 3 أشهر من التفعيل.','Merging is prohibited during the first three months.'],
+ ['agency','وكالة مستقطبة حققت 5M. ما نسبة مكافأة الاستقطاب خلال أول 3 أشهر؟','A recruited agency reaches 5M. What referral share applies during the first three months?','10% من عمولتها باستثناء الإضافي','10% of its commission excluding additional commission','25% من إجمالي الراتب','25% of total salary','لا توجد مكافأة','No reward','تستحق الوكالة المستقطبة 10% من عمولة الوكالة الجديدة باستثناء الإضافي، وفق الشروط.','The recruiting agency receives 10% of the new agency’s commission excluding additional commission, subject to conditions.'],
+ ['ra','وكالة شحن حققت 30M شهريًا. ما فئة الشحن النقدي؟','A recharge agency reaches 30M in a month. Which cash recharge tier applies?','B بسعر 9,100','B at 9,100','A بسعر 9,300','A at 9,300','S بسعر 9,500','S at 9,500','الفئة B تغطي 0–45M، مع مراجعة الحد المشترك عند 45M.','B covers 0–45M; confirm the shared boundary at 45M.'],
+ ['ra','وكالة شحن حققت 80M. ما الفئة؟','A recharge agency reaches 80M. Which tier applies?','A','A','B','B','S','S','80M تقع بين 45M و120M.','80M falls between 45M and 120M.'],
+ ['ra','وكالة شحن حققت 130M. ما الفئة؟','A recharge agency reaches 130M. Which tier applies?','S','S','A','A','B','B','الفئة S أعلى من 120M.','S is above 120M.'],
+ ['ra','تأخر تسليم راتب 50 ساعة. هل تجاوز الحد؟','Salary delivery took 50 hours. Was the limit exceeded?','نعم، تجاوز 48 ساعة','Yes, it exceeded 48 hours','لا','No','فقط بعد 72 ساعة','Only after 72 hours','تُراجع العقوبة حسب تكرار المخالفة.','Apply the penalty sequence according to recurrence.'],
+ ['ra','ما عقوبة المخالفة الثانية وفق التسلسل؟','What is the second penalty in the sequence?','تجميد الحساب 3 أيام','Account freeze for 3 days','تحذير فقط','Warning only','إغلاق فوري دائمًا','Always immediate closure','الأولى تحذير، والثانية تجميد 3 أيام، والثالثة إغلاق نهائي.','First warning, second three-day freeze, third permanent closure.'],
+ ['ra','ما قيمة التأمين عند عدم تحقق شروط الإعفاء؟','What deposit is required if the exemption conditions are unmet?','$2,000','$2,000','$200','$200','$20,000','$20,000','التأمين 2,000 دولار ويُعاد على هيئة Coins عند الإغلاق وفق السياسة.','The $2,000 deposit is returned as Coins on closure under the policy.'],
+ ['ra','ما شرط الإعفاء المذكور لوكالة المضيفين؟','What is the stated deposit exemption condition for an anchor agency?','100M ألماسة لمدة 3 أشهر متتالية','100M diamonds for 3 consecutive months','10M لشهر واحد','10M for one month','45M ليوم واحد','45M for one day','تذكر السياسة 100M ألماسة بما يعادل 20M نقطة جاذبية لمدة 3 أشهر متتالية.','The policy states 100M diamonds, equivalent to 20M charm points, for three consecutive months.'],
+ ['shared','ماذا تفعل إذا كانت حدود المستويات متداخلة في النص؟','What should you do when tier boundaries overlap in the policy?','تراجع الإدارة قبل القرار المالي','Consult management before a financial decision','تختار الأعلى دائمًا','Always choose the higher tier','تختار عشوائيًا','Choose randomly','لا تحسم الحدود الغامضة دون مراجعة.','Do not resolve ambiguous boundaries without review.'],
+ ['shared','كم حساب مضيف يُسمح به لكل جهاز؟','How many anchor accounts are allowed per device?','حساب واحد','One account','حسابان','Two accounts','بلا حد','Unlimited','تسمح السياسة بحساب مضيف واحد لكل جهاز.','The policy allows one anchor account per device.'],
+ ['shared','ما الحد الأقصى الشهري للسحب لكل حساب؟','What is the monthly withdrawal maximum per account?','$20,000','$20,000','$2,000','$2,000','$200,000','$200,000','الحد الأقصى 20,000 دولار شهريًا لكل حساب وفق قناة المعالجة.','The maximum is $20,000 per account per month, subject to processing channel.']
+];
+const el=id=>document.getElementById(id);
+let group='all', answers={}, language=document.documentElement.lang;
+const t=(ar,en)=>document.documentElement.lang==='ar'?ar:en;
+function render(){
+ const lang=document.documentElement.lang==='ar'?'ar':'en', k=lang==='ar'?1:2;
+ el('assessmentTitle').textContent=t('اختبار شامل للحسابات والسياسات','Comprehensive calculations and policy quiz');
+ el('assessmentIntro').textContent=t('أسئلة تدريبية تطبيقية. اختر القسم أو كل الأقسام، ثم اختر إجابة لعرض شرحها.','Practice scenarios. Choose a section or all sections, then select an answer to see its explanation.');
+ el('assessmentLabel').textContent=t('القسم','Category');
+ el('assessmentReset').textContent=t('إعادة الاختبار','Reset quiz');
+ const sel=el('assessmentGroup'); sel.replaceChildren();
+ for(const [key,label] of [['all',t('كل الأقسام','All categories')],...Object.entries(groups).map(([key,v])=>[key,v[k-1]])]){
+  const o=document.createElement('option');o.value=key;o.textContent=label;sel.append(o);
+ } sel.value=group;
+ const list=el('assessmentQuestions');list.replaceChildren();
+ const selected=bank.map((row,i)=>({row,i})).filter(x=>group==='all'||x.row[0]===group);
+ selected.forEach(({row,i},n)=>{
+  const box=document.createElement('div');box.className='exam-item';
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=groups[row[0]][k-1];box.append(tag);
+  const q=document.createElement('h3');q.textContent=(n+1)+'. '+row[k];box.append(q);
+  const opts=document.createElement('div');opts.className='exam-options';
+  const choice=answers[i], order=[0,1,2], shift=(i*7+1)%3;
+  for(let j=0;j<shift;j++)order.push(order.shift());
+  order.forEach(v=>{
+   const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=row[3+v*2+(k-1)];
+   if(choice!==undefined){b.disabled=true;if(v===0)b.classList.add('correct');else if(v===choice)b.classList.add('incorrect');}
+   b.onclick=()=>{answers[i]=v;render()};opts.append(b);
+  });box.append(opts);
+  if(choice!==undefined){const p=document.createElement('p');p.className='exam-explanation';p.textContent=(choice===0?t('صحيح. ','Correct. '):t('الإجابة الصحيحة: ','Correct answer: '))+(choice===0?'':row[3+(k-1)]+'. ')+row[9+(k-1)];box.append(p);}
+  list.append(box);
+ });
+ const done=selected.filter(x=>answers[x.i]!==undefined), right=done.filter(x=>answers[x.i]===0).length;
+ el('assessmentScore').textContent=t('الصحيح','Correct')+' '+right+' / '+done.length+' · '+t('تمت الإجابة','Answered')+' '+done.length+' / '+selected.length;
+}
+el('assessmentGroup').onchange=e=>{group=e.target.value;render()};
+el('assessmentReset').onclick=()=>{answers={};render()};
+new MutationObserver(()=>{if(language!==document.documentElement.lang){language=document.documentElement.lang;render()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+render();
+})();
+</script>
+
+<!-- /supplemental-assessment -->
+</section>
 <div class="panel"><small>مرجع التدريب مبني على ملفات السياسات المرفقة. عند تعارض التفاصيل أو غموض الحدود، ارجع للإدارة قبل اتخاذ قرار مالي.</small></div>
 </main></div>
 <script>
@@ -73,7 +170,7 @@ function translatePage(lang){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  let node;
  while(node=walker.nextNode()){
-  if(node.parentElement.closest('script,style,.language,.commissionExample'))continue;
+  if(node.parentElement.closest('script,style,.language,.commissionExample,.assessment'))continue;
   if(!originals.has(node))originals.set(node,node.nodeValue);
   const original=originals.get(node), key=original.trim();
   if(key)node.nodeValue=original.replace(key,tr(key));
