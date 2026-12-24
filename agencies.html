@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PartyChill | Offer Desk</title>
 <style>
@@ -75,7 +76,11 @@ body[data-role="gamers"]{--accent:#a6e7ad;--soft:#58ad642b;--hero:#204739}
 @media(max-width:850px){.offerFilters{grid-template-columns:minmax(95px,1fr) minmax(105px,1fr) minmax(150px,2fr)}.offerFilters .sortField{grid-column:1/-1;max-width:220px}}
 @media(max-width:540px){.offerFilters{grid-template-columns:1fr 1fr}.offerFilters .searchField{grid-column:1/-1}.offerFilters .sortField{grid-column:1/-1;max-width:none}}
 
-</style>
+
+.languageSwitch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:13px;background:var(--panel);direction:ltr}
+.languageSwitch button{border:1px solid transparent;background:transparent;color:var(--muted);padding:7px 12px;border-radius:9px;font:inherit}
+.languageSwitch button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--text)}
+[hidden]{display:none!important}.offerFilters{grid-template-columns:minmax(110px,160px) minmax(110px,160px) minmax(180px,1fr)!important}.offerFilters label{min-width:0}.offerFilters .searchField{grid-column:auto!important}@media(max-width:600px){.offerFilters{grid-template-columns:1fr 1fr!important}.offerFilters .searchField{grid-column:1/-1!important}}</style>
 </head>
 <body data-role="agencies">
 <div class="layout">
@@ -84,7 +89,7 @@ body[data-role="gamers"]{--accent:#a6e7ad;--soft:#58ad642b;--hero:#204739}
 <div class="label" id="roleLabel">Role dashboards</div><nav id="nav"></nav>
 <div class="sources" hidden><div class="label" id="sourceLabel">Source library</div><a id="monthlyLink" target="_blank" rel="noopener">Monthly rewards ↗</a><a id="octLink" target="_blank" rel="noopener">October 2026 ↗</a><a id="novLink" target="_blank" rel="noopener">November 2026 ↗</a><a id="decLink" target="_blank" rel="noopener">December 2026 ↗</a></div>
 </aside>
-<main><header class="top"><span id="crumb"></span><button id="language">العربية</button></header>
+<main><header class="top"><span id="crumb"></span><div class="languageSwitch" role="group" aria-label="Language"><button type="button" data-language="ar" lang="ar">العربية</button><button type="button" data-language="en" lang="en">English</button></div></header>
 <div class="content" id="content"></div></main>
 </div>
 <div class="lightbox" id="lightbox" hidden><button class="button" id="closeImage">✕</button><img id="largeImage" alt="Source artwork"></div>
@@ -116,7 +121,7 @@ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl
 $('roleLabel').textContent=t().roles;$('sourceLabel').textContent=t().library;
 $('monthlyLink').textContent=t().monthly+' ↗';$('decLink').textContent=t().dec+' ↗';
 $('octLink').textContent=kindName('oct')+' ↗';$('novLink').textContent=kindName('nov')+' ↗';
-$('language').textContent=t().lang;$('crumb').textContent=t().management+' / '+roles[role][lang==='en'?0:1];
+document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===lang)));$('crumb').textContent=t().management+' / '+roles[role][lang==='en'?0:1];
 $('nav').innerHTML=Object.entries(roles).map(([k,v])=>'<a href="'+k+'.html" class="'+(k===role?'active':'')+'"><span class="symbol">'+v[2]+'</span>'+e(v[lang==='en'?0:1])+'</a>').join('');
 }
 function displayPeriod(o){return o.validity?o.validity[0]+' – '+o.validity[1]:(lang==='ar'?'التواريخ بحاجة للمراجعة':'Dates to verify')}
@@ -159,7 +164,7 @@ function offerSummary(o){
   };
   return summaries[o.desc]||o.desc;
 }
-function visibleOffers(){return data.filter(o=>['Working','Unavailable'].includes(offerStatus(o)[0]))}
+function visibleOffers(){return data}
 function uniquePictures(o){return [...new Map((o.images||[]).map(v=>[v[2],v])).values()]}
 function offerThumbs(o){
   let pics=uniquePictures(o);if(!pics.length)return '';
@@ -172,14 +177,13 @@ function offerGallery(o){
 function catalog(){
 selected='';nav();let roleName=roles[role][lang==='en'?0:1];
 $('content').innerHTML='<section class="hero"><div class="eyebrow">'+e(t().workspace)+'</div><h1>'+e(roleName)+'</h1><p>'+e(t().subtitle)+'</p></section>'+
-'<section class="stats">'+[[t().offers,visibleOffers().length],[t().shared,visibleOffers().filter(o=>(o.eligibleRoles||o.roles).length>1).length],[t().periods,new Set(visibleOffers().map(o=>o.kind)).size]].map(([k,v])=>'<div class="stat"><span>'+e(k)+'</span><b>'+v+'</b></div>').join('')+'</section>'+
 '<h2>'+e(t().catalog)+'</h2><div class="offerFilters">'+
  '<label><span>'+(lang==='ar'?'السنة':'Year')+'</span><select id="offerYear"></select></label>'+
- '<label><span>'+(lang==='ar'?'الشهر':'Month')+'</span><select id="offerMonth"></select></label>'+
- '<label class="searchField"><span>'+(lang==='ar'?'البحث':'Search')+'</span><input id="search" type="search" placeholder="'+e(t().search)+'" value="'+e(query)+'"></label>'+
- '<label class="sortField"><span>'+(lang==='ar'?'الترتيب':'Sort')+'</span><select id="sort"><option value="source">'+(lang==='ar'?'ترتيب المصدر':'Source order')+'</option><option value="az">'+(lang==='ar'?'أبجديًا':'A to Z')+'</option></select></label></div>'+
+ '<label id="monthField" hidden><span>'+(lang==='ar'?'الشهر':'Month')+'</span><select id="offerMonth"></select></label>'+
+ '<label class="searchField"><span>'+(lang==='ar'?'البحث':'Search')+'</span><input id="search" type="search" placeholder="'+e(t().search)+'" value="'+e(query)+'"></label></div>'+
+ '<section id="statusSummary" class="stats" hidden aria-live="polite"></section>'+
  '<div class="grid" id="cards"></div><div class="note">'+e(t().note)+'</div>';
-$('sort').value=sort;$('sort').onchange=ev=>{sort=ev.target.value;cards()};
+
 $('search').oninput=ev=>{query=ev.target.value;dismissedPending.clear();cards()};pills();cards();
 }
 function offerMonths(o){
@@ -192,25 +196,33 @@ function monthName(m){return new Intl.DateTimeFormat(lang==='ar'?'ar-EG':'en-US'
 function offerMonthLabel(o){let ms=offerMonths(o);return !ms.length?(lang==='ar'?'التواريخ بحاجة للمراجعة':'Dates to verify'):ms.length===1?monthName(ms[0]):monthName(ms[0])+' – '+monthName(ms.at(-1))}
 
 function pills(){
-const available=[...new Set(visibleOffers().flatMap(offerMonths))].sort();
+const available=[...new Set(data.flatMap(offerMonths))].sort();
 const years=[...new Set(available.map(m=>m.slice(0,4)))].sort().reverse();
-if(yearFilter!=='all'&&!years.includes(yearFilter))yearFilter='all';
-const months=[...new Set(available.filter(m=>yearFilter==='all'||m.startsWith(yearFilter)).map(m=>m.slice(5,7)))].sort();
-if(monthFilter!=='all'&&monthFilter!=='undated'&&!months.includes(monthFilter))monthFilter='all';
-if(yearFilter!=='all'&&monthFilter==='undated')monthFilter='all';
-const ar=lang==='ar';
-const year=$('offerYear'),m=$('offerMonth');
-year.innerHTML='<option value="all">'+(ar?'كل السنوات':'All years')+'</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+const ar=lang==='ar',year=$('offerYear'),m=$('offerMonth');
+year.innerHTML='<option value="all">'+(ar?'اختر السنة':'Select year')+'</option>'+
+ years.map(y=>'<option value="'+y+'">'+y+'</option>').join('')+
+ (data.some(o=>!o.validity)?'<option value="undated">'+(ar?'تاريخ غير محدد':'Dates to verify')+'</option>':'');
 year.value=yearFilter;
+const months=available.filter(v=>v.startsWith(yearFilter+'-')).map(v=>v.slice(5,7));
 const monthText=n=>new Intl.DateTimeFormat(ar?'ar-EG':'en-US',{month:'long',timeZone:'UTC'}).format(new Date('2024-'+n+'-01T12:00:00Z'));
-m.innerHTML='<option value="all">'+(ar?'كل الشهور':'All months')+'</option>'+months.map(n=>'<option value="'+n+'">'+e(monthText(n))+'</option>').join('')+
- (yearFilter==='all'&&visibleOffers().some(o=>!o.validity)?'<option value="undated">'+(ar?'تواريخ غير محددة':'Dates to verify')+'</option>':'');
+m.innerHTML='<option value="all">'+(ar?'اختر الشهر':'Select month')+'</option>'+
+ months.map(n=>'<option value="'+n+'">'+e(monthText(n))+'</option>').join('');
 m.value=monthFilter;
+$('monthField').hidden=yearFilter==='all'||yearFilter==='undated';
 year.onchange=()=>{yearFilter=year.value;monthFilter='all';pills();cards()};
 m.onchange=()=>{monthFilter=m.value;cards()};
 }
+function updateStatusSummary(){
+const el=$('statusSummary'),ready=yearFilter==='undated'||(yearFilter!=='all'&&monthFilter!=='all');
+el.hidden=!ready;
+if(!ready){el.innerHTML='';return}
+const counts={Working:0,Unavailable:0,Scheduled:0,Pending:0};
+for(const o of data){if(matchesPeriod(o)){const state=offerStatus(o)[0];if(state in counts)counts[state]++}}
+el.innerHTML=[['Working',lang==='ar'?'العروض السارية':'Valid'],['Unavailable',lang==='ar'?'العروض المنتهية':'Ended'],['Scheduled',lang==='ar'?'العروض المجدولة':'Scheduled'],['Pending',lang==='ar'?'تحتاج مراجعة':'Needs review']].map(([k,label])=>'<div class="stat"><span>'+e(label)+'</span><b>'+counts[k]+'</b></div>').join('');
+}
 function matchesPeriod(o){
-if(!o.validity)return yearFilter==='all'&&(monthFilter==='all'||monthFilter==='undated');
+if(yearFilter==='undated')return !o.validity;
+if(!o.validity)return yearFilter==='all'&&monthFilter==='all';
 if(monthFilter==='undated')return false;
 return (yearFilter==='all'&&monthFilter==='all')||offerMonths(o).some(m=>
  (yearFilter==='all'||m.slice(0,4)===yearFilter)&&(monthFilter==='all'||m.slice(5,7)===monthFilter));
@@ -227,7 +239,8 @@ function statusFlag(o){const [label,cls]=offerStatus(o);return '<span class="sta
 function statusBucket(o){let cls=offerStatus(o)[1];return cls==='working'?0:cls==='upcoming'?1:cls==='ended'?2:3}
 function statusHeading(bucket){return statusLabel(['Working','Scheduled','Unavailable','Pending'][bucket])}
 function cards(){
-let q=query.trim().toLocaleLowerCase(),list=visibleOffers().filter(o=>matchesPeriod(o)&&(!q||(JSON.stringify(o).toLocaleLowerCase().includes(q)||offerTitle(o).toLocaleLowerCase().includes(q))));
+updateStatusSummary();
+let q=query.trim().toLocaleLowerCase(),list=visibleOffers().filter(o=>(q&&yearFilter==='all'?true:matchesPeriod(o))&&(!q||(JSON.stringify(o).toLocaleLowerCase().includes(q)||offerTitle(o).toLocaleLowerCase().includes(q))));
 list.sort((a,b)=>statusBucket(a)-statusBucket(b)||(sort==='az'?a.name.localeCompare(b.name):0));
 $('cards').innerHTML=list.length?list.map((o,i)=>{
 let p=preview(o);if(p.length>190)p=p.slice(0,187)+'…';
@@ -260,7 +273,7 @@ if(closed&&offerStatus(closed)[0]==='Pending'){dismissedPending.add(closed.id);q
 function openOffer(id){
 if(!visibleOffers().some(o=>o.id===id))return;
 let card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id);
-if(!card){filter='all';yearFilter='all';monthFilter='all';query='';catalog();card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id)}
+if(!card){let target=data.find(o=>o.id===id);filter='all';yearFilter=target.validity?target.validity[0].slice(0,4):'undated';monthFilter=target.validity?target.validity[0].slice(5,7):'all';query='';catalog();card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id)}
 if(card){card.open=true;card.scrollIntoView({behavior:'smooth',block:'start'})}
 }
 function colName(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s}
@@ -350,7 +363,7 @@ offerGallery(o)+'<div class="readingContent">'+reading(o)+'</div>'+
 '<p class="note">'+e(t().sheet)+' · '+e(o.sheet)+'</p>';
 }
 function route(){let id=location.hash.slice(1);catalog();if(id&&data.some(o=>o.id===id))openOffer(id)}
-$('language').onclick=()=>{let id=selected;lang=lang==='en'?'ar':'en';saveOfferLanguage();catalog();if(id)openOffer(id)};
+document.querySelectorAll('[data-language]').forEach(b=>b.onclick=()=>{if(lang===b.dataset.language)return;let id=selected;lang=b.dataset.language;saveOfferLanguage();catalog();if(id)openOffer(id)});
 document.addEventListener('click',ev=>{let p=ev.target.dataset.image;if(p){ev.preventDefault();ev.stopPropagation();$('largeImage').src=embedded[p]||p;$('lightbox').hidden=false}});
 function closeImage(){$('lightbox').hidden=true;$('largeImage').removeAttribute('src')}
 $('closeImage').onclick=closeImage;$('lightbox').onclick=ev=>{if(ev.target===$('lightbox'))closeImage()};
