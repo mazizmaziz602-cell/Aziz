@@ -114,6 +114,23 @@ body[data-role="gamers"]{--accent:#a6e7ad;--soft:#58ad642b;--hero:#204739}
 .filterPanel input,.filterPanel select{background:#13192c;border-color:#48516e}
 #workspaceLanguage .languageSwitch{background:#20233b;border-color:#675b97}
 .languageSwitch button[aria-pressed="true"]{background:#49348a;border-color:#a48aff;color:white}
+
+.content{--gutter:clamp(18px,4vw,52px);padding:0 var(--gutter) 40px!important}
+.workspaceIntro{margin-inline:calc(-1 * var(--gutter));padding:24px max(5vw,24px) 32px;border-radius:0;border-width:0 0 1px;box-shadow:0 8px 35px #080b1740}
+
+@keyframes hubGlow{0%,100%{box-shadow:0 0 16px #a77cff55}50%{box-shadow:0 0 28px #b59aff99}}
+.workspaceBrand,.brand{direction:ltr!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;text-align:right!important;color:#eeeaff!important;font-weight:700;letter-spacing:.08em}
+.workspaceBrand::before,.brand:not(:has(.logo))::before{content:'✦';display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;background:linear-gradient(145deg,#c58aff,#7954ef);color:white;font-size:24px;animation:hubGlow 4s ease-in-out infinite}
+.brand .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#c58aff,#7954ef);animation:hubGlow 4s ease-in-out infinite}
+#workspaceLanguage,#uiLanguage,header .language{display:flex;direction:ltr;justify-content:flex-start;align-items:center;margin:14px 0 22px}
+.workspaceIntro h1,header h1{font-size:clamp(32px,4.5vw,58px);line-height:1.15;letter-spacing:-.035em;margin:14px 0 10px}
+header .hero{margin-top:16px}
+.workspaceIntro .dataUpdated,.headerSource,.stamp{font-size:13px;color:#d1c5ff}
+.headerSource{display:inline-block;margin-top:10px;padding:7px 12px;border:1px solid #a995ff44;border-radius:18px;background:#34285966}
+.sourceRef{font-size:13px;color:#c8b7ff;display:inline-block;margin:6px 0}
+html[lang=en] .sourceAr,html[lang=ar] .sourceEn{display:none}
+.workspaceIntro .dataUpdated{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.workspaceBrand::before,.brand::before,.brand .logo{animation:none!important}}
 </style><!-- /learning-hub-theme --></head>
 <body data-role="anchors">
 <div class="layout">
@@ -215,7 +232,7 @@ return (ar?'آخر فحص لبيانات لارك · ':'Lark data last checked �
 }
 function catalog(){
 selected='';nav();
-$('content').innerHTML='<section class="workspaceIntro"><div class="workspaceBrand">✦ PartyChill | '+e(lang==='ar'?'Offer Desk':'Offer Desk')+'</div><div id="workspaceLanguage"></div><h1>'+e(lang==='ar'?'مكتب العروض':'Offer Desk')+'</h1><p>'+e(lang==='ar'?'ابحث واختر الفئة والفترة لعرض العروض السارية.':'Search and select a role and period to explore valid offers.')+'</p><p class="dataUpdated">'+e(lastDataCheckLabel())+'</p><a class="trainingLink" href="training.html">'+e(lang==='ar'?'مركز التدريب والسياسات':'Training & Policy Center')+'</a></section>'+
+$('content').innerHTML='<section class="workspaceIntro"><div class="workspaceBrand">PartyChill | '+e(lang==='ar'?'Offer Desk':'Offer Desk')+'</div><div id="workspaceLanguage"></div><h1>'+e(lang==='ar'?'مكتب العروض':'Offer Desk')+'</h1><p>'+e(lang==='ar'?'ابحث واختر الفئة والفترة لعرض العروض السارية.':'Search and select a role and period to explore valid offers.')+'</p><p class="dataUpdated">'+e(lastDataCheckLabel())+'</p><a class="sourceRef" href="https://qjp7lxlhdswo.jp.larksuite.com/wiki/EicHwMsVPij0kBkiCQGjcn3HpTf" target="_blank" rel="noopener"><span class="sourceAr">المصدر · لارك</span><span class="sourceEn">Source · Lark</span></a><br><a class="trainingLink" href="training.html">'+e(lang==='ar'?'مركز التدريب والسياسات':'Training & Policy Center')+'</a></section>'+
 '<section class="filterPanel"><label class="smartSearch"><span>'+e(lang==='ar'?'البحث الذكي عن العروض':'Smart offer search')+'</span><input id="search" type="search" placeholder="'+e(lang==='ar'?'ابحث باسم العرض أو الهدف أو المكافأة':'Search offers, targets or rewards')+'" value="'+e(query)+'"></label>'+
 '<div class="workspaceFilters"><label><span>'+e(lang==='ar'?'الفئة':'Role')+'</span><select id="roleFilter"></select></label>'+
 '<label><span>'+e(lang==='ar'?'السنة':'Year')+'</span><select id="offerYear"></select></label>'+
