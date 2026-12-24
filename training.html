@@ -146,7 +146,7 @@ const t=(ar,en)=>document.documentElement.lang==='ar'?ar:en;
 function render(){
  const lang=document.documentElement.lang==='ar'?'ar':'en', k=lang==='ar'?1:2;
  el('assessmentTitle').textContent=t('اختبار شامل للحسابات والسياسات','Comprehensive calculations and policy quiz');
- el('assessmentIntro').textContent=t('أسئلة تدريبية تطبيقية. اختر القسم أو كل الأقسام، ثم اختر إجابة لتظهر النتيجة باللون.','Practice scenarios. Choose a section or all sections, then select an answer to see the result in color.');
+ el('assessmentIntro').textContent=t('أسئلة تدريبية تطبيقية. اختر القسم أو كل الأقسام، ثم اختر إجابة لتظهر النتيجة وشرحها.','Practice scenarios. Choose a section or all sections, then select an answer to see the result and explanation.');
  el('assessmentLabel').textContent=t('القسم','Category');
  el('assessmentReset').textContent=t('إعادة الاختبار','Reset quiz');
  const sel=el('assessmentGroup'); sel.replaceChildren();
@@ -168,6 +168,10 @@ function render(){
    b.onclick=()=>{answers[i]=v;render()};opts.append(b);
   });box.append(opts);
   
+if(choice!==undefined){
+   const p=document.createElement('p');p.className='exam-explanation';
+   p.textContent=row[9+(k-1)];box.append(p);
+  }
   list.append(box);
  });
  const done=selected.filter(x=>answers[x.i]!==undefined), right=done.filter(x=>answers[x.i]===0).length;
