@@ -103,8 +103,8 @@ const base='';
 const $=id=>document.getElementById(id);
 let lang=(()=>{try{return localStorage.getItem('partyOfferLanguage')==='en'?'en':'ar'}catch(e){return 'ar'}})(),filter='all',yearFilter='all',monthFilter='all',query='',sort='source',selected='',allCols=false;
 const words={
-en:{roles:'Role dashboards',library:'Source library',management:'Management',workspace:'Management workspace',catalog:'Offer catalog',search:'Search by offer name, targets or rewards',all:'All offers',monthly:'Monthly library',dec:'December 2026',offers:'Offers',shared:'Shared offers',periods:'Source periods',open:'Open offer →',back:'← Offer catalog',details:'Original offer data',cols:'Show all columns',compact:'Reading view',source:'Open Lark source ↗',index:'Index information',art:'Source artwork',no:'No matching offers.',note:'Status is calculated from offer dates in UTC+3. Working means active, Unavailable means expired, and Scheduled means a future dated offer. Pending means dates need review. Use Dates to verify to find undated offers. Open an offer to review its details.',status:'Status',period:'Period',cycle:'Cycle',target:'Target group',sheet:'Source sheet',lang:'العربية',subtitle:'Review the offer data and reward artwork for this role.',offline:'No cell data in this export. The source index may point to a monthly offer.',related:'Related December offer',image:'Source image',column:'Column'},
-ar:{roles:'لوحات الفئات',library:'مكتبة المصادر',management:'الإدارة',workspace:'مساحة الإدارة',catalog:'كتالوج العروض',search:'ابحث باسم العرض أو في الشروط والمكافآت',all:'كل العروض',monthly:'المكتبة الشهرية',dec:'ديسمبر 2026',offers:'العروض',shared:'عروض مشتركة',periods:'مصادر البيانات',open:'افتح العرض ←',back:'→ كتالوج العروض',details:'بيانات العرض الأصلية',cols:'كل الأعمدة',compact:'عرض القراءة',source:'افتح مصدر Lark ↗',index:'بيانات الفهرس',art:'الصور الأصلية',no:'لا توجد عروض مطابقة.',note:'تُحسب الحالة حسب تاريخ العرض بتوقيت UTC+3. ساري للعروض الفعّالة، وغير متاح للعروض المنتهية، وتظهر العروض القادمة ضمن المجدولة، والعروض ذات التاريخ غير الواضح ضمن العروض التي تحتاج مراجعة. افتح العرض لمراجعة التفاصيل.',status:'الحالة',period:'الفترة',cycle:'الدورة',target:'الفئات',sheet:'الورقة الأصلية',lang:'English',subtitle:'راجع بيانات العروض وصور المكافآت الخاصة بهذه الفئة.',offline:'لا توجد خلايا في هذه الورقة المصدرة. قد يشير الفهرس إلى عروض الشهر.',related:'عرض ديسمبر المرتبط',image:'صورة من المصدر',column:'عمود'}};
+en:{roles:'Role dashboards',library:'Source library',management:'Management',workspace:'Management workspace',catalog:'Offer catalog',search:'Search by offer name, targets or rewards',all:'All offers',monthly:'Monthly library',dec:'December 2026',offers:'Offers',shared:'Shared offers',periods:'Source periods',open:'Open offer →',back:'← Offer catalog',details:'Original offer data',cols:'Show all columns',compact:'Reading view',source:'Open Lark source ↗',index:'Index information',art:'Source artwork',no:'No matching offers.',note:'Status is calculated from offer dates in UTC+3. Working means active, Unavailable means expired, and Scheduled offers are counted above and appear in the catalog when active. Pending means dates need review. Search without a year filter to find undated offers. Open an offer to review its details.',status:'Status',period:'Period',cycle:'Cycle',target:'Target group',sheet:'Source sheet',lang:'العربية',subtitle:'Review the offer data and reward artwork for this role.',offline:'No cell data in this export. The source index may point to a monthly offer.',related:'Related December offer',image:'Source image',column:'Column'},
+ar:{roles:'لوحات الفئات',library:'مكتبة المصادر',management:'الإدارة',workspace:'مساحة الإدارة',catalog:'كتالوج العروض',search:'ابحث باسم العرض أو في الشروط والمكافآت',all:'كل العروض',monthly:'المكتبة الشهرية',dec:'ديسمبر 2026',offers:'العروض',shared:'عروض مشتركة',periods:'مصادر البيانات',open:'افتح العرض ←',back:'→ كتالوج العروض',details:'بيانات العرض الأصلية',cols:'كل الأعمدة',compact:'عرض القراءة',source:'افتح مصدر Lark ↗',index:'بيانات الفهرس',art:'الصور الأصلية',no:'لا توجد عروض مطابقة.',note:'تُحسب الحالة حسب تاريخ العرض بتوقيت UTC+3. ساري للعروض الفعّالة، وغير متاح للعروض المنتهية، وتُحسب العروض المجدولة في الملخص وتظهر في القائمة عند سريانها، والعروض ذات التاريخ غير الواضح ضمن العروض التي تحتاج مراجعة. افتح العرض لمراجعة التفاصيل.',status:'الحالة',period:'الفترة',cycle:'الدورة',target:'الفئات',sheet:'الورقة الأصلية',lang:'English',subtitle:'راجع بيانات العروض وصور المكافآت الخاصة بهذه الفئة.',offline:'لا توجد خلايا في هذه الورقة المصدرة. قد يشير الفهرس إلى عروض الشهر.',related:'عرض ديسمبر المرتبط',image:'صورة من المصدر',column:'عمود'}};
 words.en.cols='Full source view';words.en.compact='Role view';
 words.ar.cols='المصدر بالكامل';words.ar.compact='عرض الفئة';
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -164,7 +164,7 @@ function offerSummary(o){
   };
   return summaries[o.desc]||o.desc;
 }
-function visibleOffers(){return data}
+function visibleOffers(){return data.filter(o=>offerStatus(o)[0]!=='Scheduled')}
 function uniquePictures(o){return [...new Map((o.images||[]).map(v=>[v[2],v])).values()]}
 function offerThumbs(o){
   let pics=uniquePictures(o);if(!pics.length)return '';
@@ -200,20 +200,19 @@ const available=[...new Set(data.flatMap(offerMonths))].sort();
 const years=[...new Set(available.map(m=>m.slice(0,4)))].sort().reverse();
 const ar=lang==='ar',year=$('offerYear'),m=$('offerMonth');
 year.innerHTML='<option value="all">'+(ar?'اختر السنة':'Select year')+'</option>'+
- years.map(y=>'<option value="'+y+'">'+y+'</option>').join('')+
- (data.some(o=>!o.validity)?'<option value="undated">'+(ar?'تاريخ غير محدد':'Dates to verify')+'</option>':'');
+ years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
 year.value=yearFilter;
 const months=available.filter(v=>v.startsWith(yearFilter+'-')).map(v=>v.slice(5,7));
 const monthText=n=>new Intl.DateTimeFormat(ar?'ar-EG':'en-US',{month:'long',timeZone:'UTC'}).format(new Date('2024-'+n+'-01T12:00:00Z'));
 m.innerHTML='<option value="all">'+(ar?'اختر الشهر':'Select month')+'</option>'+
  months.map(n=>'<option value="'+n+'">'+e(monthText(n))+'</option>').join('');
 m.value=monthFilter;
-$('monthField').hidden=yearFilter==='all'||yearFilter==='undated';
+$('monthField').hidden=yearFilter==='all';
 year.onchange=()=>{yearFilter=year.value;monthFilter='all';pills();cards()};
 m.onchange=()=>{monthFilter=m.value;cards()};
 }
 function updateStatusSummary(){
-const el=$('statusSummary'),ready=yearFilter==='undated'||(yearFilter!=='all'&&monthFilter!=='all');
+const el=$('statusSummary'),ready=true;
 el.hidden=!ready;
 if(!ready){el.innerHTML='';return}
 const counts={Working:0,Unavailable:0,Scheduled:0,Pending:0};
@@ -221,7 +220,6 @@ for(const o of data){if(matchesPeriod(o)){const state=offerStatus(o)[0];if(state
 el.innerHTML=[['Working',lang==='ar'?'العروض السارية':'Valid'],['Unavailable',lang==='ar'?'العروض المنتهية':'Ended'],['Scheduled',lang==='ar'?'العروض المجدولة':'Scheduled'],['Pending',lang==='ar'?'تحتاج مراجعة':'Needs review']].map(([k,label])=>'<div class="stat"><span>'+e(label)+'</span><b>'+counts[k]+'</b></div>').join('');
 }
 function matchesPeriod(o){
-if(yearFilter==='undated')return !o.validity;
 if(!o.validity)return yearFilter==='all'&&monthFilter==='all';
 if(monthFilter==='undated')return false;
 return (yearFilter==='all'&&monthFilter==='all')||offerMonths(o).some(m=>
@@ -273,7 +271,7 @@ if(closed&&offerStatus(closed)[0]==='Pending'){dismissedPending.add(closed.id);q
 function openOffer(id){
 if(!visibleOffers().some(o=>o.id===id))return;
 let card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id);
-if(!card){let target=data.find(o=>o.id===id);filter='all';yearFilter=target.validity?target.validity[0].slice(0,4):'undated';monthFilter=target.validity?target.validity[0].slice(5,7):'all';query='';catalog();card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id)}
+if(!card){let target=data.find(o=>o.id===id);filter='all';yearFilter=target.validity?target.validity[0].slice(0,4):'all';monthFilter=target.validity?target.validity[0].slice(5,7):'all';query='';catalog();card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id)}
 if(card){card.open=true;card.scrollIntoView({behavior:'smooth',block:'start'})}
 }
 function colName(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s}
