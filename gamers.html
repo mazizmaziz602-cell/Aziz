@@ -67,6 +67,14 @@ td{unicode-bidi:plaintext}
 .offerGallery figcaption{color:var(--muted);font-size:11px;text-align:center}
 
 body[data-role="gamers"]{--accent:#a6e7ad;--soft:#58ad642b;--hero:#204739}
+
+.offerFilters{display:grid;grid-template-columns:minmax(105px,145px) minmax(120px,170px) minmax(160px,1fr) minmax(115px,190px);gap:12px;align-items:end;margin:16px 0 22px}
+.offerFilters label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font-size:12px;font-weight:600}
+.offerFilters input,.offerFilters select{width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font:inherit}
+.offerFilters input{font-weight:400}.offerFilters select{cursor:pointer}
+@media(max-width:850px){.offerFilters{grid-template-columns:minmax(95px,1fr) minmax(105px,1fr) minmax(150px,2fr)}.offerFilters .sortField{grid-column:1/-1;max-width:220px}}
+@media(max-width:540px){.offerFilters{grid-template-columns:1fr 1fr}.offerFilters .searchField{grid-column:1/-1}.offerFilters .sortField{grid-column:1/-1;max-width:none}}
+
 </style>
 </head>
 <body data-role="gamers">
@@ -88,9 +96,9 @@ const role=document.body.dataset.role;
 const roles={supporters:['Supporters','الداعمون','S'],gamers:['Gamers','Gamers','Gm'],agencies:['Agencies','الوكالات','G'],anchors:['Anchors','Anchors','A']};
 const base='';
 const $=id=>document.getElementById(id);
-let lang=(()=>{try{return localStorage.getItem('partyOfferLanguage')==='en'?'en':'ar'}catch(e){return 'ar'}})(),filter='all',query='',sort='source',selected='',allCols=false;
+let lang=(()=>{try{return localStorage.getItem('partyOfferLanguage')==='en'?'en':'ar'}catch(e){return 'ar'}})(),filter='all',yearFilter='all',monthFilter='all',query='',sort='source',selected='',allCols=false;
 const words={
-en:{roles:'Role dashboards',library:'Source library',management:'Management',workspace:'Management workspace',catalog:'Offer catalog',search:'Search by offer name, targets or rewards',all:'All offers',monthly:'Monthly library',dec:'December 2026',offers:'Offers',shared:'Shared offers',periods:'Source periods',open:'Open offer →',back:'← Offer catalog',details:'Original offer data',cols:'Show all columns',compact:'Reading view',source:'Open Lark source ↗',index:'Index information',art:'Source artwork',no:'No matching offers.',note:'Status is calculated from offer dates in UTC+3. Working means active, Unavailable means expired, and Future and undated offers are hidden until a valid start date is reached. Open an offer to review its details.',status:'Status',period:'Period',cycle:'Cycle',target:'Target group',sheet:'Source sheet',lang:'العربية',subtitle:'Review the offer data and reward artwork for this role.',offline:'No cell data in this export. The source index may point to a monthly offer.',related:'Related December offer',image:'Source image',column:'Column'},
+en:{roles:'Role dashboards',library:'Source library',management:'Management',workspace:'Management workspace',catalog:'Offer catalog',search:'Search by offer name, targets or rewards',all:'All offers',monthly:'Monthly library',dec:'December 2026',offers:'Offers',shared:'Shared offers',periods:'Source periods',open:'Open offer →',back:'← Offer catalog',details:'Original offer data',cols:'Show all columns',compact:'Reading view',source:'Open Lark source ↗',index:'Index information',art:'Source artwork',no:'No matching offers.',note:'Status is calculated from offer dates in UTC+3. Working means active, Unavailable means expired, and Scheduled means a future dated offer. Pending means dates need review and appears only when searching by name. Open an offer to review its details.',status:'Status',period:'Period',cycle:'Cycle',target:'Target group',sheet:'Source sheet',lang:'العربية',subtitle:'Review the offer data and reward artwork for this role.',offline:'No cell data in this export. The source index may point to a monthly offer.',related:'Related December offer',image:'Source image',column:'Column'},
 ar:{roles:'لوحات الفئات',library:'مكتبة المصادر',management:'الإدارة',workspace:'مساحة الإدارة',catalog:'كتالوج العروض',search:'ابحث باسم العرض أو في الشروط والمكافآت',all:'كل العروض',monthly:'المكتبة الشهرية',dec:'ديسمبر 2026',offers:'العروض',shared:'عروض مشتركة',periods:'مصادر البيانات',open:'افتح العرض ←',back:'→ كتالوج العروض',details:'بيانات العرض الأصلية',cols:'كل الأعمدة',compact:'عرض القراءة',source:'افتح مصدر Lark ↗',index:'بيانات الفهرس',art:'الصور الأصلية',no:'لا توجد عروض مطابقة.',note:'تُحسب الحالة حسب تاريخ العرض بتوقيت UTC+3. ساري للعروض الفعّالة، وغير متاح للعروض المنتهية، وتُخفى العروض القادمة أو التي لا تحمل تاريخًا واضحًا حتى يبدأ موعدها المحدد. افتح العرض لمراجعة التفاصيل.',status:'الحالة',period:'الفترة',cycle:'الدورة',target:'الفئات',sheet:'الورقة الأصلية',lang:'English',subtitle:'راجع بيانات العروض وصور المكافآت الخاصة بهذه الفئة.',offline:'لا توجد خلايا في هذه الورقة المصدرة. قد يشير الفهرس إلى عروض الشهر.',related:'عرض ديسمبر المرتبط',image:'صورة من المصدر',column:'عمود'}};
 words.en.cols='Full source view';words.en.compact='Role view';
 words.ar.cols='المصدر بالكامل';words.ar.compact='عرض الفئة';
@@ -165,7 +173,12 @@ function catalog(){
 selected='';nav();let roleName=roles[role][lang==='en'?0:1];
 $('content').innerHTML='<section class="hero"><div class="eyebrow">'+e(t().workspace)+'</div><h1>'+e(roleName)+'</h1><p>'+e(t().subtitle)+'</p></section>'+
 '<section class="stats">'+[[t().offers,visibleOffers().length],[t().shared,visibleOffers().filter(o=>(o.eligibleRoles||o.roles).length>1).length],[t().periods,new Set(visibleOffers().map(o=>o.kind)).size]].map(([k,v])=>'<div class="stat"><span>'+e(k)+'</span><b>'+v+'</b></div>').join('')+'</section>'+
-'<h2>'+e(t().catalog)+'</h2><div class="controls"><input id="search" type="search" placeholder="'+e(t().search)+'" value="'+e(query)+'"><select id="sort" aria-label="'+(lang==='ar'?'ترتيب':'Sort')+'"><option value="source">'+(lang==='ar'?'ترتيب المصدر داخل الحالة':'Source order within status')+'</option><option value="az">'+(lang==='ar'?'أبجديًا داخل الحالة':'A to Z within status')+'</option></select></div><div class="filters" id="filters"></div><div class="grid" id="cards"></div><div class="note">'+e(t().note)+'</div>';
+'<h2>'+e(t().catalog)+'</h2><div class="offerFilters">'+
+ '<label><span>'+(lang==='ar'?'السنة':'Year')+'</span><select id="offerYear"></select></label>'+
+ '<label><span>'+(lang==='ar'?'الشهر':'Month')+'</span><select id="offerMonth"></select></label>'+
+ '<label class="searchField"><span>'+(lang==='ar'?'البحث':'Search')+'</span><input id="search" type="search" placeholder="'+e(t().search)+'" value="'+e(query)+'"></label>'+
+ '<label class="sortField"><span>'+(lang==='ar'?'الترتيب':'Sort')+'</span><select id="sort"><option value="source">'+(lang==='ar'?'ترتيب المصدر':'Source order')+'</option><option value="az">'+(lang==='ar'?'أبجديًا':'A to Z')+'</option></select></label></div>'+
+ '<div class="grid" id="cards"></div><div class="note">'+e(t().note)+'</div>';
 $('sort').value=sort;$('sort').onchange=ev=>{sort=ev.target.value;cards()};
 $('search').oninput=ev=>{query=ev.target.value;dismissedPending.clear();cards()};pills();cards();
 }
@@ -177,13 +190,32 @@ return result;
 }
 function monthName(m){return new Intl.DateTimeFormat(lang==='ar'?'ar-EG':'en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))}
 function offerMonthLabel(o){let ms=offerMonths(o);return !ms.length?(lang==='ar'?'التواريخ بحاجة للمراجعة':'Dates to verify'):ms.length===1?monthName(ms[0]):monthName(ms[0])+' – '+monthName(ms.at(-1))}
+
 function pills(){
-let months=[...new Set(visibleOffers().flatMap(offerMonths))].sort().reverse();
-let options=[['all',t().all],...months.map(m=>[m,monthName(m)])];
-if(visibleOffers().some(o=>!o.validity))options.push(['undated',lang==='ar'?'تواريخ بحاجة للمراجعة':'Dates to verify']);
-$('filters').innerHTML=options.map(([k,v])=>'<button class="pill '+(filter===k?'active':'')+'" data-f="'+k+'">'+e(v)+'</button>').join('');
-$('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;pills();cards()});
+const available=[...new Set(visibleOffers().flatMap(offerMonths))].sort();
+const years=[...new Set(available.map(m=>m.slice(0,4)))].sort().reverse();
+if(yearFilter!=='all'&&!years.includes(yearFilter))yearFilter='all';
+const months=[...new Set(available.filter(m=>yearFilter==='all'||m.startsWith(yearFilter)).map(m=>m.slice(5,7)))].sort();
+if(monthFilter!=='all'&&monthFilter!=='undated'&&!months.includes(monthFilter))monthFilter='all';
+if(yearFilter!=='all'&&monthFilter==='undated')monthFilter='all';
+const ar=lang==='ar';
+const year=$('offerYear'),m=$('offerMonth');
+year.innerHTML='<option value="all">'+(ar?'كل السنوات':'All years')+'</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+year.value=yearFilter;
+const monthText=n=>new Intl.DateTimeFormat(ar?'ar-EG':'en-US',{month:'long',timeZone:'UTC'}).format(new Date('2024-'+n+'-01T12:00:00Z'));
+m.innerHTML='<option value="all">'+(ar?'كل الشهور':'All months')+'</option>'+months.map(n=>'<option value="'+n+'">'+e(monthText(n))+'</option>').join('')+
+ (yearFilter==='all'&&visibleOffers().some(o=>!o.validity)?'<option value="undated">'+(ar?'تواريخ غير محددة':'Dates to verify')+'</option>':'');
+m.value=monthFilter;
+year.onchange=()=>{yearFilter=year.value;monthFilter='all';pills();cards()};
+m.onchange=()=>{monthFilter=m.value;cards()};
 }
+function matchesPeriod(o){
+if(!o.validity)return yearFilter==='all'&&(monthFilter==='all'||monthFilter==='undated');
+if(monthFilter==='undated')return false;
+return (yearFilter==='all'&&monthFilter==='all')||offerMonths(o).some(m=>
+ (yearFilter==='all'||m.slice(0,4)===yearFilter)&&(monthFilter==='all'||m.slice(5,7)===monthFilter));
+}
+
 function offerStatus(o){
 const range=o.validity;
 if(!range)return ['Pending','unknown'];
@@ -195,7 +227,7 @@ function statusFlag(o){const [label,cls]=offerStatus(o);return '<span class="sta
 function statusBucket(o){let cls=offerStatus(o)[1];return cls==='working'?0:cls==='upcoming'?1:cls==='ended'?2:3}
 function statusHeading(bucket){return statusLabel(['Working','Scheduled','Unavailable','Pending'][bucket])}
 function cards(){
-let q=query.trim().toLocaleLowerCase(),list=visibleOffers().filter(o=>(filter==='all'||(filter==='undated'?!o.validity:offerMonths(o).includes(filter)))&&(!q||(JSON.stringify(o).toLocaleLowerCase().includes(q)||offerTitle(o).toLocaleLowerCase().includes(q))));
+let q=query.trim().toLocaleLowerCase(),list=visibleOffers().filter(o=>matchesPeriod(o)&&(!q||(JSON.stringify(o).toLocaleLowerCase().includes(q)||offerTitle(o).toLocaleLowerCase().includes(q))));
 list.sort((a,b)=>statusBucket(a)-statusBucket(b)||(sort==='az'?a.name.localeCompare(b.name):0));
 $('cards').innerHTML=list.length?list.map((o,i)=>{
 let p=preview(o);if(p.length>190)p=p.slice(0,187)+'…';
@@ -228,7 +260,7 @@ if(closed&&offerStatus(closed)[0]==='Pending'){dismissedPending.add(closed.id);q
 function openOffer(id){
 if(!visibleOffers().some(o=>o.id===id))return;
 let card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id);
-if(!card){filter='all';query='';catalog();card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id)}
+if(!card){filter='all';yearFilter='all';monthFilter='all';query='';catalog();card=[...document.querySelectorAll('.offerCard')].find(c=>c.dataset.offer===id)}
 if(card){card.open=true;card.scrollIntoView({behavior:'smooth',block:'start'})}
 }
 function colName(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}return s}
