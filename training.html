@@ -19,7 +19,18 @@ header .hero{margin-top:16px}
 html[lang=en] .sourceAr,html[lang=ar] .sourceEn{display:none}
 .workspaceIntro .dataUpdated{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.workspaceBrand::before,.brand::before,.brand .logo{animation:none!important}}
-</style><!-- /learning-hub-theme --></head><body><header><div class="brand">PartyChill | Training Hub</div><div class="language" aria-label="Language"><button type="button" data-lang="ar">العربية</button><button type="button" data-lang="en">English</button></div><h1>مركز التدريب والسياسات</h1><p>دليل عملي للمضيفين ووكالات PartyChill وRA Systems</p><small>المصادر المرفقة · سياسة المضيفين 7-10-2026 وسياسة الوكالات 2026</small><p><a id="policySourceLink" href="https://qjp7lxlhdswo.jp.larksuite.com/docx/B4xIdhnNBoZ6bUxHGbbjzsxRpic" target="_blank" rel="noopener noreferrer">سياسة PartyChill الأصلية في لارك</a></p><div id="trainingSourceCheck" class="headerSource"></div></header>
+</style><!-- /learning-hub-theme --><!-- quiz-colors -->
+<style>
+#quiz button.correct, .assessment .exam-options button.correct {
+ background:#17483f!important; border:2px solid #58d7b7!important; color:#b7ffe9!important;
+}
+#quiz button.incorrect, .assessment .exam-options button.incorrect {
+ background:#532b3a!important; border:2px solid #ff91a8!important; color:#ffe0e7!important;
+}
+#quiz button:disabled, .assessment .exam-options button:disabled {opacity:1;cursor:default}
+</style>
+<!-- /quiz-colors -->
+</head><body><header><div class="brand">PartyChill | Training Hub</div><div class="language" aria-label="Language"><button type="button" data-lang="ar">العربية</button><button type="button" data-lang="en">English</button></div><h1>مركز التدريب والسياسات</h1><p>دليل عملي للمضيفين ووكالات PartyChill وRA Systems</p><small>المصادر المرفقة · سياسة المضيفين 7-10-2026 وسياسة الوكالات 2026</small><p><a id="policySourceLink" href="https://qjp7lxlhdswo.jp.larksuite.com/docx/B4xIdhnNBoZ6bUxHGbbjzsxRpic" target="_blank" rel="noopener noreferrer">سياسة PartyChill الأصلية في لارك</a></p><div id="trainingSourceCheck" class="headerSource"></div></header>
 <div class="layout"><aside><input id="searchAll" type="search" placeholder="ابحث في السياسات" aria-label="ابحث في السياسات" style="width:100%"><div id="searchResults"></div><nav id="nav"></nav><p class="source">ابدأ بالملخص، ثم اختر الدور المطلوب وأكمل اختبار التدريب.</p></aside><main>
 <section class="section" id="overview"><div class="panel"><span class="tag">بداية التدريب</span><h2>خريطة السياسات</h2><div class="grid"><div class="card"><h3 class="accent">المضيفون</h3><p>الراتب ونقاط الجاذبية والأيام الصالحة والحسابات والسحب.</p></div><div class="card"><h3 class="mint">وكالات PartyChill</h3><p>العمولات، الاستقطاب، فتح الوكالة ودمجها والمخالفات.</p></div><div class="card"><h3 class="gold">RA Systems</h3><p>المستويات والأسعار والتأمين والمكافآت والعقوبات.</p></div></div></div>
 <div class="panel"><h2>قواعد مشتركة مهمة</h2><ul><li>يُسمح بحساب مضيف واحد لكل جهاز. عند ثبوت تعدد الحسابات تُحظر الحسابات المرتبطة، ويمكن اختيار حساب واحد لإعادة تفعيله بعد 3 أيام وفق السياسة.</li><li>حساب واحد فقط على الجهاز يحصل على الراتب، وتُراجع الروابط عبر الجهاز أو IP أو المحاكي.</li><li>السحب متاح في أي وقت حسب قناة المعالجة. الحد الأدنى $1 والحد الأقصى $20,000 لكل حساب شهرياً.</li><li>تحتفظ PartyChill بحق التفسير النهائي للسياسات.</li></ul></div></section>
@@ -135,7 +146,7 @@ const t=(ar,en)=>document.documentElement.lang==='ar'?ar:en;
 function render(){
  const lang=document.documentElement.lang==='ar'?'ar':'en', k=lang==='ar'?1:2;
  el('assessmentTitle').textContent=t('اختبار شامل للحسابات والسياسات','Comprehensive calculations and policy quiz');
- el('assessmentIntro').textContent=t('أسئلة تدريبية تطبيقية. اختر القسم أو كل الأقسام، ثم اختر إجابة لعرض شرحها.','Practice scenarios. Choose a section or all sections, then select an answer to see its explanation.');
+ el('assessmentIntro').textContent=t('أسئلة تدريبية تطبيقية. اختر القسم أو كل الأقسام، ثم اختر إجابة لتظهر النتيجة باللون.','Practice scenarios. Choose a section or all sections, then select an answer to see the result in color.');
  el('assessmentLabel').textContent=t('القسم','Category');
  el('assessmentReset').textContent=t('إعادة الاختبار','Reset quiz');
  const sel=el('assessmentGroup'); sel.replaceChildren();
@@ -156,7 +167,7 @@ function render(){
    if(choice!==undefined){b.disabled=true;if(v===0)b.classList.add('correct');else if(v===choice)b.classList.add('incorrect');}
    b.onclick=()=>{answers[i]=v;render()};opts.append(b);
   });box.append(opts);
-  if(choice!==undefined){const p=document.createElement('p');p.className='exam-explanation';p.textContent=(choice===0?t('صحيح. ','Correct. '):t('الإجابة الصحيحة: ','Correct answer: '))+(choice===0?'':row[3+(k-1)]+'. ')+row[9+(k-1)];box.append(p);}
+  
   list.append(box);
  });
  const done=selected.filter(x=>answers[x.i]!==undefined), right=done.filter(x=>answers[x.i]===0).length;
@@ -181,7 +192,17 @@ const totals=[8,12,24,43,63,87,122,158,238,317,436,634,833,1032,1229,1428,1825,2
 function draw(){let q=document.querySelector('#levelSearch').value;document.querySelector('#levels').innerHTML=rows.map((r,i)=>!q||String(i+1)===q?'<tr>'+[i+1,...r.slice(0,4).map(n=>n.toLocaleString('en-US')),totals[i].toLocaleString('en-US'),r[5]+' × 7 أيام VIP'+r[4]].map(v=>'<td>'+v+'</td>').join('')+'</tr>':'').join('')}draw();document.querySelector('#levelSearch').oninput=draw;
 document.querySelector('#calc').onclick=()=>{let n=Number(document.querySelector('#points').value);document.querySelector('#result').textContent=n>0?tr('القيمة الأساسية $')+(n/2650).toFixed(2):tr('أدخل عدد نقاط موجب.')};
 const qs=[['كم ساعة تكوّن يوماً صالحاً؟',['ساعة','ساعتان','4 ساعات'],1],['كم الحد الأدنى للسحب؟',['$1','$10','$100'],0],['كم مدة منع دمج الوكالة الجديدة؟',['شهر','3 أشهر','6 أشهر'],1],['ما عقوبة مخالفة الشحن الثانية؟',['تحذير','تجميد 3 أيام','إغلاق فوري'],1]];
-const quiz=document.querySelector('#quiz');qs.forEach(([q,opts,answer],i)=>{let d=document.createElement('div');d.className='panel';d.innerHTML='<h3>'+q+'</h3>'+opts.map((o,j)=>'<button class="pill" data-j="'+j+'">'+o+'</button> ').join('')+'<p class="result"></p>';d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.dataset.correct=Number(b.dataset.j)===answer?'1':'0';d.querySelector('.result').textContent=d.dataset.correct==='1'?tr('إجابة صحيحة'):tr('الإجابة الصحيحة: ')+tr(opts[answer]);document.querySelector('#score').textContent=tr('إجابات صحيحة: ')+[...quiz.children].filter(x=>x.dataset.correct==='1').length+' / '+qs.length});quiz.append(d)});
+const quiz=document.querySelector('#quiz');qs.forEach(([q,opts,answer],i)=>{
+ const d=document.createElement('div');d.className='panel';
+ const h=document.createElement('h3');h.textContent=tr(q);d.append(h);
+ const buttons=opts.map((o,j)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=tr(o);b.style.marginInlineEnd='6px';d.append(b);return b});
+ buttons.forEach((b,j)=>b.onclick=()=>{
+  d.dataset.correct=j===answer?'1':'0';
+  buttons.forEach((item,k)=>{item.disabled=true;item.setAttribute('aria-pressed',String(k===j));if(k===answer)item.classList.add('correct');else if(k===j)item.classList.add('incorrect')});
+  document.querySelector('#score').textContent=tr('إجابات صحيحة: ')+[...quiz.children].filter(x=>x.dataset.correct==='1').length+' / '+qs.length;
+ });
+ quiz.append(d);
+});
 
 const agencyPay=[[2,0],[3,1],[6,1],[12,1],[17,2],[23,2],[33,3],[42,4],[63,7],[85,9],[116,12],[169,18],[222,23],[275,29],[328,34],[380,40],[486,51],[592,62],[697,73],[803,84],[909,95],[1120,117],[1648,172],[2177,227],[2705,282],[3762,392],[4818,502],[5875,612],[6931,722],[7988,832],[9045,942],[11158,1162]];
 const policyTotals=[10,16,31,56,82,113,158,204,308,410,565,821,1078,1335,1591,1848,2361,2875,3389,3902,4416,5443,8010,10578,13146,18280,23416,28552,33686,38822,43956,54228];
