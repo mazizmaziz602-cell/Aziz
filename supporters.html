@@ -106,7 +106,15 @@ body[data-role="gamers"]{--accent:#a6e7ad;--soft:#58ad642b;--hero:#204739}
 #cards .empty{grid-column:1/-1}
 @media(max-width:600px){.workspaceFilters{grid-template-columns:1fr}.content{padding:14px!important}}
 </style>
-</head>
+<!-- learning-hub-theme --><style>
+:root,body[data-role]{--bg:#101225;--side:#171a32;--panel:#1a2038;--line:#343d59;--muted:#aab4d1;--text:#e9eaff;--accent:#b5a5ff;--soft:#49348a55;--hero:#30234f}
+.workspaceIntro{background:radial-gradient(ellipse at 15% 10%,#6144b4,transparent 55%),linear-gradient(120deg,#162d49,#21143f);border-color:#55477e}
+.workspaceBrand,.workspaceIntro .dataUpdated,.trainingLink{color:#b5a5ff}
+.filterPanel,.card,.stat{background:linear-gradient(145deg,#202840,#191d33);border-color:#343d59}
+.filterPanel input,.filterPanel select{background:#13192c;border-color:#48516e}
+#workspaceLanguage .languageSwitch{background:#20233b;border-color:#675b97}
+.languageSwitch button[aria-pressed="true"]{background:#49348a;border-color:#a48aff;color:white}
+</style><!-- /learning-hub-theme --></head>
 <body data-role="supporters">
 <div class="layout">
 <aside>
@@ -207,7 +215,7 @@ return (ar?'آخر فحص لبيانات لارك · ':'Lark data last checked �
 }
 function catalog(){
 selected='';nav();
-$('content').innerHTML='<section class="workspaceIntro"><div class="workspaceBrand">✦ PartyChill | '+e(lang==='ar'?'مركز العروض':'Offer Desk')+'</div><div id="workspaceLanguage"></div><h1>'+e(lang==='ar'?'مكتشف العروض':'Offer Explorer')+'</h1><p>'+e(lang==='ar'?'ابحث واختر الفئة والفترة لعرض العروض السارية.':'Search and select a role and period to explore valid offers.')+'</p><p class="dataUpdated">'+e(lastDataCheckLabel())+'</p><a class="trainingLink" href="training.html">'+e(lang==='ar'?'مركز التدريب والسياسات':'Training &amp; Policy Center')+'</a></section>'+
+$('content').innerHTML='<section class="workspaceIntro"><div class="workspaceBrand">✦ PartyChill | '+e(lang==='ar'?'Offer Desk':'Offer Desk')+'</div><div id="workspaceLanguage"></div><h1>'+e(lang==='ar'?'مكتب العروض':'Offer Desk')+'</h1><p>'+e(lang==='ar'?'ابحث واختر الفئة والفترة لعرض العروض السارية.':'Search and select a role and period to explore valid offers.')+'</p><p class="dataUpdated">'+e(lastDataCheckLabel())+'</p><a class="trainingLink" href="training.html">'+e(lang==='ar'?'مركز التدريب والسياسات':'Training & Policy Center')+'</a></section>'+
 '<section class="filterPanel"><label class="smartSearch"><span>'+e(lang==='ar'?'البحث الذكي عن العروض':'Smart offer search')+'</span><input id="search" type="search" placeholder="'+e(lang==='ar'?'ابحث باسم العرض أو الهدف أو المكافأة':'Search offers, targets or rewards')+'" value="'+e(query)+'"></label>'+
 '<div class="workspaceFilters"><label><span>'+e(lang==='ar'?'الفئة':'Role')+'</span><select id="roleFilter"></select></label>'+
 '<label><span>'+e(lang==='ar'?'السنة':'Year')+'</span><select id="offerYear"></select></label>'+
