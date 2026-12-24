@@ -95,6 +95,7 @@ body[data-role="gamers"]{--accent:#a6e7ad;--soft:#58ad642b;--hero:#204739}
 .workspaceIntro h1{font-size:clamp(32px,5vw,58px);line-height:1.1;margin:8px 0}
 .workspaceIntro p{color:var(--muted);margin:8px 0}
 .workspaceIntro .dataUpdated{font-size:12px;color:var(--accent);margin-top:18px}
+.trainingLink{display:inline-block;font-size:13px;color:var(--accent);margin-top:6px}
 .filterPanel{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:clamp(16px,3vw,28px);margin-bottom:22px}
 .filterPanel label{display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--muted);font-size:14px}
 .filterPanel input,.filterPanel select{width:100%;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:12px;padding:13px 14px;font:inherit}
@@ -206,7 +207,7 @@ return (ar?'آخر فحص لبيانات لارك · ':'Lark data last checked �
 }
 function catalog(){
 selected='';nav();
-$('content').innerHTML='<section class="workspaceIntro"><div class="workspaceBrand">✦ PartyChill | '+e(lang==='ar'?'مركز العروض':'Offer Desk')+'</div><div id="workspaceLanguage"></div><h1>'+e(lang==='ar'?'مكتشف العروض':'Offer Explorer')+'</h1><p>'+e(lang==='ar'?'ابحث واختر الفئة والفترة لعرض العروض السارية.':'Search and select a role and period to explore valid offers.')+'</p><p class="dataUpdated">'+e(lastDataCheckLabel())+'</p></section>'+
+$('content').innerHTML='<section class="workspaceIntro"><div class="workspaceBrand">✦ PartyChill | '+e(lang==='ar'?'مركز العروض':'Offer Desk')+'</div><div id="workspaceLanguage"></div><h1>'+e(lang==='ar'?'مكتشف العروض':'Offer Explorer')+'</h1><p>'+e(lang==='ar'?'ابحث واختر الفئة والفترة لعرض العروض السارية.':'Search and select a role and period to explore valid offers.')+'</p><p class="dataUpdated">'+e(lastDataCheckLabel())+'</p><a class="trainingLink" href="training.html">'+e(lang==='ar'?'مركز التدريب والسياسات':'Training &amp; Policy Center')+'</a></section>'+
 '<section class="filterPanel"><label class="smartSearch"><span>'+e(lang==='ar'?'البحث الذكي عن العروض':'Smart offer search')+'</span><input id="search" type="search" placeholder="'+e(lang==='ar'?'ابحث باسم العرض أو الهدف أو المكافأة':'Search offers, targets or rewards')+'" value="'+e(query)+'"></label>'+
 '<div class="workspaceFilters"><label><span>'+e(lang==='ar'?'الفئة':'Role')+'</span><select id="roleFilter"></select></label>'+
 '<label><span>'+e(lang==='ar'?'السنة':'Year')+'</span><select id="offerYear"></select></label>'+
@@ -217,10 +218,11 @@ $('workspaceLanguage').querySelectorAll('button').forEach(b=>{
  b.setAttribute('aria-pressed',String(b.dataset.language===lang));
  b.onclick=()=>{if(lang===b.dataset.language)return;let id=selected;lang=b.dataset.language;saveOfferLanguage();catalog();if(id)openOffer(id)};
 });
-const roleSelect=$('roleFilter');
-roleSelect.innerHTML=Object.entries(roles).map(([k,v])=>'<option value="'+k+'">'+e(v[lang==='en'?0:1])+'</option>').join('');
-roleSelect.value=role;
+const roleSelect=$('roleFilter'),choose=new URLSearchParams(location.search).get('choose')==='1';
+roleSelect.innerHTML=(choose?'<option value="">'+e(lang==='ar'?'اختر الفئة':'Select role')+'</option>':'')+Object.entries(roles).map(([k,v])=>'<option value="'+k+'">'+e(v[lang==='en'?0:1])+'</option>').join('');
+roleSelect.value=choose?'':role;
 roleSelect.onchange=()=>{
+ if(!roleSelect.value)return;
  const url=new URL(roleSelect.value+'.html',location.href);
  if(yearFilter!=='all')url.searchParams.set('year',yearFilter);
  if(monthFilter!=='all')url.searchParams.set('month',monthFilter);
@@ -228,7 +230,7 @@ roleSelect.onchange=()=>{
  location.href=url.href;
 };
 $('search').oninput=ev=>{query=ev.target.value;cards()};
-pills();cards();
+pills();if(choose){$('offerYear').disabled=true;$('offerMonth').disabled=true}cards();
 }
 
 function offerMonths(o){
