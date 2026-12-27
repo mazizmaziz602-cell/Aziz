@@ -225,7 +225,7 @@ function offerGallery(o){
   return '<h4>'+e(lang==='ar'?'صور العرض':'Offer images')+'</h4><div class="offerGallery">'+pics.map(([r,c,p])=>'<figure>'+imageTag(p)+'<figcaption>'+e(colName(c)+r)+'</figcaption></figure>').join('')+'</div>';
 }
 function lastDataCheckLabel(){
-const checked='2026-12-24T13:02:41+00:00',ar=lang==='ar';
+const checked='2026-12-27T10:24:09+00:00',ar=lang==='ar';
 if(!checked.startsWith('20'))return ar?'وقت فحص البيانات غير متاح':'Data check time unavailable';
 const stamp=new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(new Date(checked));
 return (ar?'آخر فحص لبيانات لارك · ':'Lark data last checked · ')+stamp+' (Cairo)';

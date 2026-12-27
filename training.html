@@ -5,6 +5,17 @@
 .language{display:flex;gap:6px;margin:14px 0}.language button{border:1px solid #675b97;background:#20233b;padding:6px 16px;border-radius:24px}.language button.active{background:#6445b7;border-color:#bca9ff;color:white}
 html[dir=ltr] nav button,html[dir=ltr] th,html[dir=ltr] td{text-align:left}html[dir=ltr] .brand{text-align:left}html[dir=ltr] ul{padding-left:22px;padding-right:0}html[dir=ltr] .note{border-right:0;border-left:4px solid #f7b84e}
 </style>
+<!-- quiz-colors -->
+<style>
+#quiz button.correct, .assessment .exam-options button.correct {
+ background:#17483f!important; border:2px solid #58d7b7!important; color:#b7ffe9!important;
+}
+#quiz button.incorrect, .assessment .exam-options button.incorrect {
+ background:#532b3a!important; border:2px solid #ff91a8!important; color:#ffe0e7!important;
+}
+#quiz button:disabled, .assessment .exam-options button:disabled {opacity:1;cursor:default}
+</style>
+<!-- /quiz-colors -->
 <!-- learning-hub-theme --><style>
 @keyframes hubGlow{0%,100%{box-shadow:0 0 16px #a77cff55}50%{box-shadow:0 0 28px #b59aff99}}
 .workspaceBrand,.brand{direction:ltr!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:12px!important;text-align:right!important;color:#eeeaff!important;font-weight:700;letter-spacing:.08em}
@@ -19,18 +30,7 @@ header .hero{margin-top:16px}
 html[lang=en] .sourceAr,html[lang=ar] .sourceEn{display:none}
 .workspaceIntro .dataUpdated{margin-top:12px}
 @media(prefers-reduced-motion:reduce){.workspaceBrand::before,.brand::before,.brand .logo{animation:none!important}}
-</style><!-- /learning-hub-theme --><!-- quiz-colors -->
-<style>
-#quiz button.correct, .assessment .exam-options button.correct {
- background:#17483f!important; border:2px solid #58d7b7!important; color:#b7ffe9!important;
-}
-#quiz button.incorrect, .assessment .exam-options button.incorrect {
- background:#532b3a!important; border:2px solid #ff91a8!important; color:#ffe0e7!important;
-}
-#quiz button:disabled, .assessment .exam-options button:disabled {opacity:1;cursor:default}
-</style>
-<!-- /quiz-colors -->
-</head><body><header><div class="brand">PartyChill | Training Hub</div><div class="language" aria-label="Language"><button type="button" data-lang="ar">العربية</button><button type="button" data-lang="en">English</button></div><h1>مركز التدريب والسياسات</h1><p>دليل عملي للمضيفين ووكالات PartyChill وRA Systems</p><small>المصادر المرفقة · سياسة المضيفين 7-10-2026 وسياسة الوكالات 2026</small><p><a id="policySourceLink" href="https://qjp7lxlhdswo.jp.larksuite.com/docx/B4xIdhnNBoZ6bUxHGbbjzsxRpic" target="_blank" rel="noopener noreferrer">سياسة PartyChill الأصلية في لارك</a></p><div id="trainingSourceCheck" class="headerSource"></div></header>
+</style><!-- /learning-hub-theme --></head><body><header><div class="brand">PartyChill | Training Hub</div><div class="language" aria-label="Language"><button type="button" data-lang="ar">العربية</button><button type="button" data-lang="en">English</button></div><h1>مركز التدريب والسياسات</h1><p>دليل عملي للمضيفين ووكالات PartyChill وRA Systems</p><small>المصادر المرفقة · سياسة المضيفين 7-10-2026 وسياسة الوكالات 2026</small><p><a id="policySourceLink" href="https://qjp7lxlhdswo.jp.larksuite.com/docx/B4xIdhnNBoZ6bUxHGbbjzsxRpic" target="_blank" rel="noopener noreferrer">سياسة PartyChill الأصلية في لارك</a></p><div id="trainingSourceCheck" class="headerSource"></div></header>
 <div class="layout"><aside><input id="searchAll" type="search" placeholder="ابحث في السياسات" aria-label="ابحث في السياسات" style="width:100%"><div id="searchResults"></div><nav id="nav"></nav><p class="source">ابدأ بالملخص، ثم اختر الدور المطلوب وأكمل اختبار التدريب.</p></aside><main>
 <section class="section" id="overview"><div class="panel"><span class="tag">بداية التدريب</span><h2>خريطة السياسات</h2><div class="grid"><div class="card"><h3 class="accent">المضيفون</h3><p>الراتب ونقاط الجاذبية والأيام الصالحة والحسابات والسحب.</p></div><div class="card"><h3 class="mint">وكالات PartyChill</h3><p>العمولات، الاستقطاب، فتح الوكالة ودمجها والمخالفات.</p></div><div class="card"><h3 class="gold">RA Systems</h3><p>المستويات والأسعار والتأمين والمكافآت والعقوبات.</p></div></div></div>
 <div class="panel"><h2>قواعد مشتركة مهمة</h2><ul><li>يُسمح بحساب مضيف واحد لكل جهاز. عند ثبوت تعدد الحسابات تُحظر الحسابات المرتبطة، ويمكن اختيار حساب واحد لإعادة تفعيله بعد 3 أيام وفق السياسة.</li><li>حساب واحد فقط على الجهاز يحصل على الراتب، وتُراجع الروابط عبر الجهاز أو IP أو المحاكي.</li><li>السحب متاح في أي وقت حسب قناة المعالجة. الحد الأدنى $1 والحد الأقصى $20,000 لكل حساب شهرياً.</li><li>تحتفظ PartyChill بحق التفسير النهائي للسياسات.</li></ul></div></section>
@@ -275,8 +275,8 @@ commissionSelect.addEventListener('change',renderCommission);
 new MutationObserver(renderCommission).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 renderCommission();
 
-</script><script>/* training-check-time */
-const trainingCheckedAt = "2026-12-24T12:07:04.743693+00:00";
+</script><script></script><script>/* training-check-time */
+const trainingCheckedAt = "2026-12-27T10:30:09+00:00";
 function renderTrainingCheck(){
  const ar=document.documentElement.lang==='ar', date=new Date(trainingCheckedAt);
  document.getElementById('trainingSourceCheck').textContent=(ar?'آخر فحص للمصدر · ':'Source last checked · ')+new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(date);
