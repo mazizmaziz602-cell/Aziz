@@ -41,6 +41,8 @@ html[lang=en] .sourceAr,html[lang=ar] .sourceEn{display:none}
 
 
 
+
+
 <!-- lark-policy-review -->
 <div class="panel"><h2>الراتب الأساسي والإضافي</h2>
 <p>يبدأ الراتب من دولار واحد. تذكر السياسة أن المضيف يمكنه الحصول على 100% من الراتب الأساسي خلال الشهر دون شرط الأيام والساعات. شروط الأيام والساعات تخص الراتب الإضافي. يذكر ملخص السياسة أيضًا نسبة تصل إلى 75% من الأساسي مع إضافي، دون توضيح العلاقة بين الحالتين. راجع الإدارة عند تحديد الاستحقاق إذا لم تتضح الحالة.</p>
@@ -74,6 +76,8 @@ html[lang=en] .sourceAr,html[lang=ar] .sourceEn{display:none}
 <section class="section" id="practice" hidden><div class="panel"><h2>تدريب عملي</h2><h3>حاسبة نقاط الجاذبية</h3><div class="controls"><input id="points" type="number" min="0" placeholder="نقاط الجاذبية"><button class="pill" id="calc">احسب بالدولار</button></div><p class="result" id="result"></p><p class="muted">مثال 5,300 نقطة ÷ 2,650 = $2 قبل أي شروط إضافية.</p></div>
 <div class="panel"><h2>اختبر فهمك</h2><div id="quiz"></div><p id="score" class="result"></p></div>
 <div class="panel"><h2>سيناريوهات للمُدرّب</h2><details><summary>مضيف بث ساعتين اليوم، هل يكفي للإضافي؟</summary><p>يُحسب يوم صالح واحد. يلزم استكمال عدد الأيام المطلوب حسب مستوى النقاط.</p></details><details><summary>وكالة RA Systems أخرت الراتب 50 ساعة</summary><p>تجاوزت حد 48 ساعة، وتطبق آلية العقوبات حسب تكرار المخالفة.</p></details><details><summary>هل يمكن دمج وكالة فُعّلت منذ شهر؟</summary><p>لا يُسمح للوكالات المنشأة حديثاً بالدمج خلال أول 3 أشهر من التفعيل.</p></details></div>
+
+
 
 
 
@@ -279,8 +283,8 @@ commissionSelect.addEventListener('change',renderCommission);
 new MutationObserver(renderCommission).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 renderCommission();
 
-</script><script></script><script></script><script>/* training-check-time */
-const trainingCheckedAt = "2026-12-28T12:14:06Z";
+</script><script></script><script></script><script></script><script>/* training-check-time */
+const trainingCheckedAt = "2026-12-29T12:08:53Z";
 function renderTrainingCheck(){
  const ar=document.documentElement.lang==='ar', date=new Date(trainingCheckedAt);
  document.getElementById('trainingSourceCheck').textContent=(ar?'آخر فحص للمصدر · ':'Source last checked · ')+new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'}).format(date);
